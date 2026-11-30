@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090f18">
+<title>القطار الواقعي | Real Train</title>
+<style>
+:root{--gold:#f2bd58;--orange:#ff783d;--ink:#080e17;--panel:#111d2b}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 70% 10%,#263e52 0,#101c2a 42%,#070b12 100%);color:#fff;font-family:Tahoma,Arial,sans-serif;padding:18px;display:grid;place-items:center}
+.app{width:min(100%,980px);min-height:680px;position:relative;overflow:hidden;border:1px solid #d5a95b66;border-radius:26px;background:linear-gradient(135deg,#101a28f2,#070d16f7);box-shadow:0 28px 90px #000b}
+.app:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,transparent 0 95px,#ffffff06 96px 98px);pointer-events:none}
+.top{position:relative;padding:26px 30px 8px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-size:12px;letter-spacing:3px;color:#d7e1e8}.status{font-size:11px;color:#a8b6c3;border:1px solid #ffffff22;border-radius:30px;padding:8px 12px}
+h1{text-align:center;margin:14px 0 0;font-size:clamp(38px,7vw,66px);line-height:1.1;color:var(--gold);text-shadow:0 4px 25px #e18d3266}
+.en{text-align:center;letter-spacing:7px;color:#c5d0d9;font-size:12px;margin-top:9px}
+.hero{position:relative;margin:24px auto 20px;width:90%;min-height:230px;border-radius:20px;border:1px solid #e3b96755;overflow:hidden;background:linear-gradient(180deg,#304b60 0%,#182b3a 54%,#0a111a 100%);display:grid;place-items:center;text-align:center;padding:25px}
+.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 25%,#f2bd5818 50%,transparent 75%),linear-gradient(180deg,transparent 60%,#05080dcc 100%)}
+.track{position:absolute;bottom:32px;left:0;right:0;height:4px;background:#aab2b6;box-shadow:0 10px 0 #56616a}
+.track:after{content:"";position:absolute;left:0;right:0;top:20px;height:7px;background:repeating-linear-gradient(90deg,#7b858b 0 3px,transparent 3px 32px)}
+.hero-copy{position:relative;z-index:1}.hero-copy strong{display:block;font-size:clamp(22px,4vw,32px);color:#fff}.hero-copy span{display:block;color:#f5cb83;margin-top:10px;font-size:13px}
+.buttons{position:relative;z-index:2;width:min(88%,650px);margin:0 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+button{font-family:inherit;cursor:pointer;color:#f5f7fa;font-weight:bold;font-size:16px;padding:17px 12px;border-radius:13px;border:1px solid #d5a95b88;background:linear-gradient(135deg,#26394b,#111c29);box-shadow:inset 0 1px #ffffff16,0 8px 20px #0004;transition:.15s}
+button:hover{border-color:var(--gold);transform:translateY(-2px)}
+button.primary{grid-column:1/-1;color:#10151c;border:0;font-size:20px;background:linear-gradient(100deg,#e6a43d,#ffe09a 55%,#e6a43d);box-shadow:0 8px 28px #df9b3b44}
+.credit{position:relative;text-align:center;padding:25px 12px 20px;color:#c2cbd3;font-size:13px;line-height:1.9}
+.credit b{color:var(--gold);font-size:14px}.phone{direction:ltr;display:block;letter-spacing:1px;color:#fff}
+.note{text-align:center;color:#758493;font-size:10px;padding:0 10px 15px}
+@media(max-width:520px){body{padding:7px}.app{min-height:calc(100vh - 14px);border-radius:18px}.top{padding:20px 17px 5px}.hero{width:92%;min-height:185px;margin:20px auto}.buttons{width:92%;gap:10px}button{font-size:14px;padding:16px 7px}.credit{padding-top:20px}}
+</style>
+</head>
+<body>
+<main class="app">
+<div class="top"><span class="brand">EGYPT RAIL EXPERIENCE</span><span class="status">نسخة تصميم أولية</span></div>
+<h1>القطار الواقعي</h1><div class="en">REAL TRAIN</div>
+<section class="hero">
+<div class="hero-copy"><strong>رحلتك تبدأ من هنا</strong><span>مساحة مخصصة لصورة حقيقية موثقة لجرار EMD Class 66 المصري</span></div>
+<div class="track"></div>
+</section>
+<nav class="buttons" aria-label="القائمة الرئيسية">
+<button class="primary" onclick="alert('سيتم ربط ابدأ الرحلة بمشهد اختيار الرحلة في Unity')">ابدأ الرحلة　›</button>
+<button onclick="alert('سيتم تجهيز قائمة القطارات')">اختيار القطار</button>
+<button onclick="alert('سيتم تجهيز الورش والصيانة')">الورش والصيانة</button>
+<button onclick="alert('سيتم تجهيز الإعدادات')">الإعدادات</button>
+<button onclick="alert('الخروج يتاح في نسخة اللعبة')">خروج</button>
+</nav>
+<footer class="credit"><b>تصميم نوح سماره</b><span class="phone">01094881059</span></footer>
+<div class="note">تصور واجهة فقط — ليس مشهد Unity أو صورة فوتوغرافية لقطار حقيقي</div>
+</main>
+</body>
+</html>
