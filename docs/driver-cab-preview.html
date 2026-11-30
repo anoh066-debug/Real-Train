@@ -9,7 +9,7 @@
 :root{color-scheme:dark;--gold:#d8ad62;--amber:#f39a38}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#354754,#101820 55%,#080d12);color:#f5f0e6;font-family:Tahoma,Arial,sans-serif}
 main{max-width:1180px;margin:auto;padding:14px}.top{text-align:center;padding:10px 0 15px}.top h1{margin:0;color:#f1d49c;font-size:clamp(27px,5vw,42px)}.top p{margin:7px 0;color:#b8c4c9;letter-spacing:3px;font-size:12px}
-.cab{overflow:hidden;border:1px solid #71818a;border-radius:18px;background:linear-gradient(#1b2b36,#0d151d);box-shadow:0 20px 65px #0009}
+.camera-bar{display:flex;gap:8px;margin:0 0 12px}.camera-bar button{min-width:0}.camera-bar button.active{background:linear-gradient(100deg,#b88b43,#e0bd79);color:#17212a;border:0}.outside{display:none;position:relative;height:clamp(260px,42vw,440px);margin:12px;border:2px solid #667780;border-radius:14px;overflow:hidden;background:linear-gradient(#9bb8cf 0 48%,#a9b28c 49% 62%,#6c6a58 63% 100%)}.outside.show{display:block}.outside .horizon{position:absolute;left:0;right:0;top:45%;height:18%;background:repeating-linear-gradient(90deg,transparent 0 5%,#b9a37d 5% 8%,transparent 8% 13%);opacity:.8}.outside .rails{height:76%;width:38%;bottom:-20%;border-left:7px solid #45494a;border-right:7px solid #45494a}.outside .train-shape{position:absolute;left:45%;bottom:12%;width:38%;height:24%;background:linear-gradient(#e5e4dc 0 60%,#c43d32 61% 69%,#ddd 70%);border:3px solid #555;border-radius:18px 28px 4px 4px;transform:skewY(-5deg);box-shadow:0 12px 0 #25292c}.outside .train-shape:before{content:"";position:absolute;left:12%;right:12%;top:12%;height:38%;background:repeating-linear-gradient(90deg,#263d4b 0 12%,#c6d1d4 12% 16%);border-radius:5px}.outside .signal-post{position:absolute;left:19%;top:28%;height:35%;width:7px;background:#333}.outside .signal-post:before{content:"";position:absolute;top:0;left:-8px;width:22px;height:30px;background:#222;border:2px solid #777;border-radius:5px;box-shadow:inset 0 5px #e34e3e,inset 0 -5px #49b878}.outside .view-label{position:absolute;top:12px;right:12px;background:#101820dd;padding:9px 12px;border-radius:8px;color:#f2d18e;font-size:13px}.cab{overflow:hidden;border:1px solid #71818a;border-radius:18px;background:linear-gradient(#1b2b36,#0d151d);box-shadow:0 20px 65px #0009}
 .window{position:relative;height:clamp(220px,36vw,390px);margin:12px 12px 0;border:10px solid #202d36;border-bottom-width:16px;border-radius:16px 16px 7px 7px;overflow:hidden;background:linear-gradient(#8da9b6 0%,#d3c9a7 62%,#8a987c 63%,#65735e 100%)}
 .skyline{position:absolute;left:0;right:0;bottom:36%;height:24%;background:linear-gradient(90deg,transparent 0 7%,#9b927b 7% 10%,transparent 10% 16%,#b0a58b 16% 20%,transparent 20% 30%,#a69a7d 30% 34%,transparent 34% 100%);opacity:.75}
 .track{position:absolute;left:50%;bottom:-5%;width:90%;height:58%;transform:translateX(-50%);background:linear-gradient(165deg,transparent 0 43%,#53575a 44% 46%,transparent 47%),linear-gradient(195deg,transparent 0 43%,#53575a 44% 46%,transparent 47%)}
@@ -31,7 +31,7 @@ main{max-width:1180px;margin:auto;padding:14px}.top{text-align:center;padding:10
 <body>
 <main>
 <header class="top"><h1>القطار الواقعي</h1><p>REAL TRAIN SIMULATOR</p></header>
-<section class="cab" aria-label="نموذج أولي تفاعلي لكابينة السائق">
+<div class="camera-bar"><button class="active" id="outsideBtn" type="button">الكاميرا الخارجية</button><button id="insideBtn" type="button">داخل كابينة السائق</button></div>\n<div class="outside" id="outsideView" aria-label="منظور خارجي تجريبي للقطار"><div class="horizon"></div><div class="rails"></div><div class="signal-post"></div><div class="train-shape"></div><div class="view-label">منظور خارجي — نموذج بصري أولي</div></div>\n<section class="cab" id="cabView" aria-label="نموذج أولي تفاعلي لكابينة السائق">
 <div class="window" id="frontWindow" aria-label="المنظر من الزجاج الأمامي"><div class="skyline"></div><div class="track"></div><div class="rails"></div><div class="sleepers"></div><div class="signal" title="إشارة حمراء تجريبية"></div></div>
 <div class="desk">
 <div class="status"><span>منظور السائق — نموذج HTML تفاعلي</span><span>مسار افتراضي للتجربة</span><span>إشارة أمامية: حمراء</span></div>
@@ -58,7 +58,7 @@ main{max-width:1180px;margin:auto;padding:14px}.top{text-align:center;padding:10
  const speedEl=document.getElementById('speed'), distanceEl=document.getElementById('distance');
  const powerOut=document.getElementById('powerOut'), brakeOut=document.getElementById('brakeOut');
  const powerRead=document.getElementById('powerRead'), brakeRead=document.getElementById('brakeRead');
- const message=document.getElementById('message'), frontWindow=document.getElementById('frontWindow');
+ const message=document.getElementById('message'), frontWindow=document.getElementById('frontWindow');\n const outsideView=document.getElementById('outsideView'), cabView=document.getElementById('cabView');\n const outsideBtn=document.getElementById('outsideBtn'), insideBtn=document.getElementById('insideBtn');\n function setCamera(mode){const outside=mode==='outside';outsideView.classList.toggle('show',outside);cabView.style.display=outside?'none':'block';outsideBtn.classList.toggle('active',outside);insideBtn.classList.toggle('active',!outside);}
  let speed=0,distance=0,running=false,last=0,frame=0;
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
  function sync(){
@@ -81,7 +81,7 @@ main{max-width:1180px;margin:auto;padding:14px}.top{text-align:center;padding:10
    if(speed===0 && braking>0.05) message.textContent='القطار متوقف بفعل الفرامل التجريبية.';
    frame=requestAnimationFrame(tick);
  }
- power.addEventListener('input',sync);brake.addEventListener('input',sync);
+ power.addEventListener('input',sync);brake.addEventListener('input',sync);\n outsideBtn.addEventListener('click',()=>setCamera('outside'));\n insideBtn.addEventListener('click',()=>setCamera('inside'));
  document.getElementById('start').addEventListener('click',()=>{
    if(!running){running=true;last=performance.now();message.className='notice';message.textContent='المحاكاة تعمل. تحكم في قوة الجر والفرامل.';frame=requestAnimationFrame(tick);}
  });
