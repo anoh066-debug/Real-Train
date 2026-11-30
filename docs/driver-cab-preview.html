@@ -6,53 +6,94 @@
 <meta name="theme-color" content="#101820">
 <title>كابينة السائق | القطار الواقعي</title>
 <style>
-:root{color-scheme:dark;--gold:#d8ad62;--amber:#f39a38;--ink:#0a1118;--panel:#17232d;--line:#52616b;--muted:#aab6bc}
+:root{color-scheme:dark;--gold:#d8ad62;--amber:#f39a38}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#354754,#101820 55%,#080d12);color:#f5f0e6;font-family:Tahoma,Arial,sans-serif}
-main{max-width:1180px;margin:auto;padding:18px}
-.top{text-align:center;padding:12px 0 18px}.top h1{margin:0;color:#f1d49c;font-size:clamp(27px,5vw,42px)}.top p{margin:7px 0;color:#b8c4c9;letter-spacing:3px;font-size:12px}
+main{max-width:1180px;margin:auto;padding:14px}.top{text-align:center;padding:10px 0 15px}.top h1{margin:0;color:#f1d49c;font-size:clamp(27px,5vw,42px)}.top p{margin:7px 0;color:#b8c4c9;letter-spacing:3px;font-size:12px}
 .cab{overflow:hidden;border:1px solid #71818a;border-radius:18px;background:linear-gradient(#1b2b36,#0d151d);box-shadow:0 20px 65px #0009}
-.window{position:relative;height:clamp(220px,36vw,390px);margin:14px 14px 0;border:10px solid #202d36;border-bottom-width:16px;border-radius:16px 16px 7px 7px;overflow:hidden;background:linear-gradient(#8da9b6 0%,#d3c9a7 62%,#8a987c 63%,#65735e 100%)}
+.window{position:relative;height:clamp(220px,36vw,390px);margin:12px 12px 0;border:10px solid #202d36;border-bottom-width:16px;border-radius:16px 16px 7px 7px;overflow:hidden;background:linear-gradient(#8da9b6 0%,#d3c9a7 62%,#8a987c 63%,#65735e 100%)}
 .skyline{position:absolute;left:0;right:0;bottom:36%;height:24%;background:linear-gradient(90deg,transparent 0 7%,#9b927b 7% 10%,transparent 10% 16%,#b0a58b 16% 20%,transparent 20% 30%,#a69a7d 30% 34%,transparent 34% 100%);opacity:.75}
 .track{position:absolute;left:50%;bottom:-5%;width:90%;height:58%;transform:translateX(-50%);background:linear-gradient(165deg,transparent 0 43%,#53575a 44% 46%,transparent 47%),linear-gradient(195deg,transparent 0 43%,#53575a 44% 46%,transparent 47%)}
 .rails{position:absolute;left:50%;bottom:-4%;width:72%;height:64%;transform:translateX(-50%);border-left:5px solid #55595b;border-right:5px solid #55595b;clip-path:polygon(47% 0,53% 0,100% 100%,0 100%)}
 .sleepers{position:absolute;left:50%;bottom:0;width:74%;height:55%;transform:translateX(-50%);background:repeating-linear-gradient(0deg,#564b3c 0 5px,transparent 5px 21px);clip-path:polygon(46% 0,54% 0,100% 100%,0 100%);opacity:.9}
+.window.moving .sleepers{animation:trackmove .32s linear infinite}@keyframes trackmove{to{background-position:0 21px}}
 .signal{position:absolute;left:17%;top:24%;width:9px;height:90px;background:#30383b;border-radius:5px}.signal:before{content:"";position:absolute;top:0;left:-9px;width:27px;height:39px;border-radius:7px;background:#252c30;border:2px solid #667178}.signal:after{content:"";position:absolute;top:8px;left:0;width:9px;height:9px;border-radius:50%;background:#e34e3e;box-shadow:0 13px 0 #5d6261,0 26px 0 #5d6261}
-.desk{padding:18px;background:linear-gradient(180deg,#25343e,#101820);border-top:2px solid #77838a}
-.status{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#d8c9a8;font-size:13px;margin-bottom:14px}
-.instruments{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.gauge,.control{background:linear-gradient(145deg,#1a2832,#0b1218);border:1px solid #52616b;border-radius:12px;padding:13px;text-align:center;min-height:112px}
-.gauge strong{display:block;font-size:clamp(23px,4vw,34px);color:#f2d18e;margin:9px 0}.gauge span,.control label{font-size:12px;color:#bac5ca}
-.control{display:flex;flex-direction:column;justify-content:center;gap:10px}.control input{width:100%;accent-color:var(--amber)}.control output{font-size:20px;color:#f4c77b;font-weight:bold}
-.levers{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
-.lever{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#111b23;border:1px solid #56656e;border-radius:10px;padding:13px}.lever b{color:#f2d18e}.lever small{display:block;color:#aebbc1;margin-top:4px}
-.note{color:#9eabb1;text-align:center;font-size:12px;line-height:1.8;padding:15px 6px 4px}
-footer{text-align:center;color:#c1a36d;padding:17px;font-size:13px}
-@media(max-width:650px){main{padding:9px}.instruments{grid-template-columns:repeat(2,minmax(0,1fr))}.window{height:245px;margin:9px 9px 0}.desk{padding:11px}.lever{display:block}.status{font-size:11px}}
+.desk{padding:16px;background:linear-gradient(180deg,#25343e,#101820);border-top:2px solid #77838a}
+.status{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#d8c9a8;font-size:12px;margin-bottom:12px}
+.instruments{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.gauge,.control{background:linear-gradient(145deg,#1a2832,#0b1218);border:1px solid #52616b;border-radius:12px;padding:12px;text-align:center;min-height:100px}
+.gauge strong{display:block;font-size:clamp(23px,4vw,34px);color:#f2d18e;margin:8px 0}.gauge span,.control label{font-size:12px;color:#bac5ca}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.control{display:flex;flex-direction:column;justify-content:center;gap:8px}.control input{width:100%;accent-color:var(--amber)}.control output{font-size:19px;color:#f4c77b;font-weight:bold}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}button{border:1px solid #b89b63;background:linear-gradient(135deg,#263b49,#182631);color:#fff;padding:13px 18px;border-radius:10px;font-size:15px;font-weight:bold;cursor:pointer;flex:1;min-width:110px}button.primary{background:linear-gradient(100deg,#b88b43,#e0bd79);color:#17212a;border:0}button.danger{border-color:#a64d42;background:#492522}button:disabled{opacity:.45;cursor:not-allowed}
+.notice{margin-top:12px;padding:11px;border-radius:9px;background:#17242d;border:1px solid #5d6b73;color:#d5dfe2;font-size:12px;line-height:1.8}.notice.warning{border-color:#b74b3d;color:#ffd0c9;background:#351c1a}
+.note{color:#9eabb1;text-align:center;font-size:11px;line-height:1.8;padding:12px 5px 2px}footer{text-align:center;color:#c1a36d;padding:15px;font-size:13px}
+@media(max-width:650px){main{padding:8px}.instruments{grid-template-columns:repeat(2,minmax(0,1fr))}.window{height:245px;margin:8px 8px 0}.desk{padding:10px}.status{font-size:11px}}
 </style>
 </head>
 <body>
 <main>
 <header class="top"><h1>القطار الواقعي</h1><p>REAL TRAIN SIMULATOR</p></header>
-<section class="cab" aria-label="تصور أولي لكابينة سائق القطار">
-<div class="window" aria-label="المنظر من الزجاج الأمامي">
-<div class="skyline"></div><div class="track"></div><div class="rails"></div><div class="sleepers"></div><div class="signal" title="إشارة تجريبية"></div>
-</div>
+<section class="cab" aria-label="نموذج أولي تفاعلي لكابينة السائق">
+<div class="window" id="frontWindow" aria-label="المنظر من الزجاج الأمامي"><div class="skyline"></div><div class="track"></div><div class="rails"></div><div class="sleepers"></div><div class="signal" title="إشارة حمراء تجريبية"></div></div>
 <div class="desk">
-<div class="status"><span>منظور السائق — نموذج تصميم أولي</span><span>المسار: تجريبي غير مطابق لمسار حقيقي</span><span>الإشارة المعروضة: حمراء تجريبية</span></div>
+<div class="status"><span>منظور السائق — نموذج HTML تفاعلي</span><span>مسار افتراضي للتجربة</span><span>إشارة أمامية: حمراء</span></div>
 <div class="instruments">
 <div class="gauge"><span>عداد السرعة</span><strong id="speed">0</strong><span>كم/س</span></div>
-<div class="gauge"><span>ضغط الفرامل</span><strong id="brakeRead">0%</strong><span>قراءة تحكم تجريبية</span></div>
+<div class="gauge"><span>ضغط الفرامل</span><strong id="brakeRead">0%</strong><span>تحكم تجريبي</span></div>
 <div class="gauge"><span>قوة الجر</span><strong id="powerRead">0%</strong><span>تحكم المحرك</span></div>
-<div class="gauge"><span>حالة القطار</span><strong id="state" style="font-size:19px">متوقف</strong><span>محاكاة واجهة فقط</span></div>
+<div class="gauge"><span>المسافة المقطوعة</span><strong id="distance">0.00</strong><span>كم</span></div>
 </div>
-<div class="levers">
-<div class="control"><label for="power">متحكم قوة الجر</label><output id="powerOut">0%</output><input id="power" type="range" min="0" max="100" value="0" oninput="document.getElementById('powerOut').value=this.value+'%';document.getElementById('powerRead').textContent=this.value+'%'"></div>
-<div class="control"><label for="brake">متحكم الفرامل</label><output id="brakeOut">0%</output><input id="brake" type="range" min="0" max="100" value="0" oninput="document.getElementById('brakeOut').value=this.value+'%';document.getElementById('brakeRead').textContent=this.value+'%'"></div>
+<div class="controls">
+<div class="control"><label for="power">متحكم قوة الجر</label><output id="powerOut">0%</output><input id="power" type="range" min="0" max="100" value="0"></div>
+<div class="control"><label for="brake">متحكم فرامل الخدمة</label><output id="brakeOut">0%</output><input id="brake" type="range" min="0" max="100" value="0"></div>
 </div>
-<div class="note">هذا تصور بصري أولي لتوزيع الكابينة وأدواتها. العدادات وأذرع التحكم هنا شكلية ولا تحاكي بعدُ فيزياء جرار أو نظام فرامل حقيقي. ستُبنى المحاكاة الفعلية لاحقًا داخل محرك ألعاب.</div>
+<div class="actions"><button class="primary" id="start">بدء الحركة</button><button id="pause">إيقاف مؤقت</button><button class="danger" id="reset">إعادة ضبط الرحلة</button></div>
+<div class="notice" id="message" role="status">القطار متوقف. ارفع قوة الجر ثم اضغط «بدء الحركة» لتجربة النموذج.</div>
+<div class="note">تنبيه: هذه محاكاة واجهة مبسطة لاختبار التصميم واستجابة أشرطة التحكم فقط. الإشارة الحمراء مرسومة للتوضيح وليست نظام إشارات حقيقيًا. لا تستخدم هذه القيم لمحاكاة تشغيل قطار فعلي؛ سنبني الفيزياء والفرامل والإشارات الواقعية لاحقًا داخل محرك ألعاب.</div>
 </div>
 </section>
 <footer>تصميم نوح سماره</footer>
 </main>
+<script>
+(() => {
+ const power=document.getElementById('power'), brake=document.getElementById('brake');
+ const speedEl=document.getElementById('speed'), distanceEl=document.getElementById('distance');
+ const powerOut=document.getElementById('powerOut'), brakeOut=document.getElementById('brakeOut');
+ const powerRead=document.getElementById('powerRead'), brakeRead=document.getElementById('brakeRead');
+ const message=document.getElementById('message'), frontWindow=document.getElementById('frontWindow');
+ let speed=0,distance=0,running=false,last=0,frame=0;
+ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+ function sync(){
+   powerOut.value=power.value+'%';powerRead.textContent=power.value+'%';
+   brakeOut.value=brake.value+'%';brakeRead.textContent=brake.value+'%';
+   speedEl.textContent=speed.toFixed(1);distanceEl.textContent=distance.toFixed(2);
+   frontWindow.classList.toggle('moving',running&&speed>1);
+ }
+ function tick(t){
+   if(!running)return;
+   const dt=Math.min((t-last)/1000,.05);last=t;
+   const traction=Number(power.value)/100;
+   const braking=Number(brake.value)/100;
+   // Simplified arcade-like response, not real locomotive physics.
+   const acceleration=traction*0.75 - braking*1.65 - (speed>0?0.025:0);
+   speed=clamp(speed+acceleration*dt*3.6,0,120);
+   if(speed<0.08)speed=0;
+   distance+=speed*dt/3600;
+   sync();
+   if(speed===0 && braking>0.05) message.textContent='القطار متوقف بفعل الفرامل التجريبية.';
+   frame=requestAnimationFrame(tick);
+ }
+ power.addEventListener('input',sync);brake.addEventListener('input',sync);
+ document.getElementById('start').addEventListener('click',()=>{
+   if(!running){running=true;last=performance.now();message.className='notice';message.textContent='المحاكاة تعمل. تحكم في قوة الجر والفرامل.';frame=requestAnimationFrame(tick);}
+ });
+ document.getElementById('pause').addEventListener('click',()=>{
+   running=false;cancelAnimationFrame(frame);frontWindow.classList.remove('moving');message.className='notice';message.textContent='تم إيقاف المحاكاة مؤقتًا. السرعة الحالية محفوظة.';
+ });
+ document.getElementById('reset').addEventListener('click',()=>{
+   running=false;cancelAnimationFrame(frame);speed=0;distance=0;power.value=0;brake.value=0;
+   message.className='notice';message.textContent='تمت إعادة ضبط النموذج. القطار متوقف وجاهز لتجربة جديدة.';sync();
+ });
+ sync();
+})();
+</script>
 </body>
 </html>
