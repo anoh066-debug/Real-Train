@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101a24">
+<title>القطار الواقعي | Real Train</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 5%,#344858 0,#172633 48%,#0b1118 100%);color:#f5f2e9;font-family:Tahoma,Arial,sans-serif;display:grid;place-items:center;padding:20px}
+.screen{width:min(100%,900px);min-height:590px;border:1px solid #71808a;border-radius:22px;overflow:hidden;position:relative;background:linear-gradient(180deg,#162633dd,#0c141deF),repeating-linear-gradient(90deg,transparent 0 70px,#ffffff08 71px 72px);box-shadow:0 24px 80px #0009}
+header{padding:30px 34px 12px;text-align:center}h1{font-size:clamp(32px,6vw,54px);margin:0;color:#f4d28a;letter-spacing:1px}header p{margin:8px 0;color:#c0cbd0;letter-spacing:4px;font-size:13px}
+.scene{margin:18px auto 22px;width:min(88%,650px);height:190px;border:1px dashed #9aabb477;border-radius:14px;background:linear-gradient(180deg,#314b5b88,#111b25);display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:#d8e0e4;position:relative}
+.scene:before,.scene:after{content:"";position:absolute;left:5%;right:5%;height:3px;background:#9ba8ad;bottom:35px;box-shadow:0 9px 0 #56636a}
+.scene small{display:block;color:#e6c98c;margin-top:9px}
+nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:min(88%,560px);margin:auto}
+button{border:1px solid #b89b63;background:linear-gradient(135deg,#263b49,#182631);color:#fff;padding:17px 12px;border-radius:11px;font-size:17px;font-weight:bold;cursor:pointer}
+button:first-child{grid-column:1/-1;background:linear-gradient(100deg,#b88b43,#e0bd79);color:#17212a;border:0;font-size:20px}
+button:active{transform:scale(.985)}footer{text-align:center;color:#91a1aa;font-size:12px;padding:23px 10px 18px}
+@media(max-width:480px){body{padding:8px}.screen{min-height:calc(100vh - 16px);border-radius:15px}header{padding-top:28px}.scene{height:160px;margin-top:24px}nav{width:90%;gap:10px}button{font-size:15px;padding:16px 8px}}
+</style>
+</head>
+<body>
+<main class="screen">
+<header><h1>القطار الواقعي</h1><p>REAL TRAIN SIMULATOR</p></header>
+<section class="scene" aria-label="مكان صورة الجرار الحقيقي">
+<div>مكان الصورة الفوتوغرافية المعتمدة لجرار<br><strong>EMD CLASS 66 المصري</strong><small>لن نضع صورة تخيلية بدل صورة حقيقية موثقة</small></div>
+</section>
+<nav aria-label="القائمة الرئيسية">
+<button onclick="alert('سيتم فتح اختيار الرحلة في المرحلة التالية')">ابدأ الرحلة</button>
+<button onclick="alert('قائمة القطارات قيد التجهيز')">اختيار القطار</button>
+<button onclick="alert('الورش والصيانة قيد التجهيز')">الورش والصيانة</button>
+<button onclick="alert('الإعدادات قيد التجهيز')">الإعدادات</button>
+<button onclick="alert('زر الخروج يعمل داخل نسخة اللعبة')">خروج</button>
+</nav>
+<footer>نسخة تصميم أولية للشاشة الرئيسية — وليست لعبة Unity جاهزة بعد</footer>
+</main>
+</body>
+</html>
