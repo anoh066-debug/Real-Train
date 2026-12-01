@@ -72,11 +72,29 @@ try{
 for(let i=0;i<regions.length;i++){
 const region=regions[i];status.textContent='تحميل '+region.label+' ('+(i+1)+' من '+regions.length+')…';
 let data=null;
+let regionErrors=[];
 for(const endpoint of endpoints){
+const query=makeQuery(region.bbox);
+const attempts=[
+{label:'POST',url:endpoint,options:{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:'data='+encodeURIComponent(query)}},
+{label:'GET',url:endpoint+'?data='+encodeURIComponent(query),options:{method:'GET'}}
+];
+for(const attempt of attempts){
 const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),40000);
-try{const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:'data='+encodeURIComponent(makeQuery(region.bbox)),signal:controller.signal});if(!response.ok)throw new Error('HTTP '+response.status);data=await response.json();break;}catch(e){}finally{clearTimeout(timer);}
+try{
+const response=await fetch(attempt.url,{...attempt.options,signal:controller.signal});
+if(!response.ok)throw new Error('HTTP '+response.status);
+const result=await response.json();
+if(!result||!Array.isArray(result.elements))throw new Error('استجابة بيانات غير مفهومة');
+data=result;break;
+}catch(e){
+const reason=e&&e.name==='AbortError'?'انتهت مهلة الاتصال':(e&&e.message?e.message:'تعذر الاتصال');
+regionErrors.push(endpoint.replace('https://','')+' ['+attempt.label+']: '+reason);
+}finally{clearTimeout(timer);}
 }
-if(data)allElements.push(...(data.elements||[]));else failed.push(region.label);
+if(data)break;
+}
+if(data)allElements.push(...(data.elements||[]));else failed.push(region.label+' ('+(regionErrors[regionErrors.length-1]||'تعذر الاتصال')+')');
 }
 if(!allElements.length)throw new Error('لم تستجب خوادم البيانات لأي منطقة.');
 const seenWays=new Set(),seenNodes=new Set();let lineCount=0,nodeCount=0;
@@ -90,7 +108,7 @@ for(const c of candidates){const o=document.createElement('option');o.value=c.i;
 const has=candidates.length>0;select.disabled=!has;document.getElementById('speedControl').disabled=!has;document.getElementById('startTrain').disabled=!has;document.getElementById('stopTrain').disabled=!has;
 if(has)setTrainPath(Number(select.value));
 status.textContent='تم تحميل '+lineCount+' مقطع خط و'+nodeCount+' نقطة محطة / منشأة من بيانات OSM.'+(failed.length?' لم تكتمل المناطق: '+failed.join('، ')+'. اضغط التحميل لإعادة المحاولة.':' تم تحميل المناطق الأربع.');
-}catch(e){status.textContent='لم يكتمل التحميل: '+(e&&e.message?e.message:'خطأ اتصال')+'. اضغط زر التحميل لإعادة المحاولة.';}finally{button.disabled=false;}
+}catch(e){const detail=failed.length?' المناطق التي فشل تحميلها: '+failed.join('؛ '):'';status.textContent='لم يكتمل التحميل: '+(e&&e.message?e.message:'خطأ اتصال')+'.'+detail+' قد يكون الاتصال بخادم البيانات محجوباً أو الخادم غير متاح. جرّب مرة أخرى لاحقاً.';}finally{button.disabled=false;}
 }
 document.getElementById('load').addEventListener('click',load);
 document.getElementById('trackSelect').addEventListener('change',e=>setTrainPath(Number(e.target.value)));
