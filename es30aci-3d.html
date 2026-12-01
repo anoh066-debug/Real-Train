@@ -44,6 +44,37 @@ for(const zc of [-2.65,2.65]){box(train,2.45,.48,2.35,0,.82,zc,dark);for(const z
 box(train,2.2,.35,1,0,.55,4.1,dark);box(train,2.2,.35,1,0,.55,-4.1,dark);
 // buffers and couplers
 for(const z of [-4.25,4.25]){for(const x of [-.95,.95])cyl(train,.17,.17,.32,x,1.0,z,steel,Math.PI/2);box(train,.45,.22,.55,0,.85,z,dark)}
+// front pilot, grab irons, number boards, lamps and access steps
+for(const z of [-1,1]){
+  const end=z*4.17;
+  box(train,2.25,.48,.18,0,.72,end,dark);
+  box(train,.72,.28,.08,0,2.35,z*4.14,cream);
+  box(train,.52,.16,.09,0,2.36,z*4.20,dark);
+  for(const x of [-.92,.92]){
+    const lamp=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,.12,24),yellow);
+    lamp.rotation.x=Math.PI/2;lamp.position.set(x,1.72,z*4.19);train.add(lamp);
+    const ditch=new THREE.Mesh(new THREE.CylinderGeometry(.105,.105,.1,20),yellow);
+    ditch.rotation.x=Math.PI/2;ditch.position.set(x,1.12,z*4.2);train.add(ditch);
+    // three steel access steps on each side near the nose
+    for(let k=0;k<3;k++)box(train,.46,.09,.34,x*1.55,.55+k*.28,z*(3.65+k*.13),steel);
+  }
+  for(const x of [-1.35,1.35]){
+    box(train,.06,.85,.06,x,1.55,z*3.95,yellow);
+    box(train,.06,.06,.42,x,1.95,z*3.95,yellow);
+  }
+}
+// side fuel tank, air reservoirs and underframe equipment
+box(train,1.9,.5,3.15,0,.42,0,steel);
+for(const z of [-1.35,-.55,.55,1.35]){
+  const pipe=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.65,16),dark);
+  pipe.rotation.z=Math.PI/2;pipe.position.set(0,.72,z);train.add(pipe);
+}
+// roof exhaust stacks and horn cluster
+for(const x of [-.62,.62]){
+  const stack=new THREE.Mesh(new THREE.CylinderGeometry(.16,.2,.38,16),dark);
+  stack.position.set(x,3.82,-.55);train.add(stack);
+}
+box(train,.55,.18,.34,0,3.77,2.0,yellow);
 // rails, sleepers and ballast
 for(let z=-100;z<150;z+=.65){box(scene,3.6,.12,.28,0,.12,z,mat(0x554b40));}
 for(const x of [-.75,.75])box(scene,.12,.13,250,x,.23,25,steel);
