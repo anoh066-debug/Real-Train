@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101820">
+<title>كابينة قيادة القطار الواقعي</title>
+<style>
+:root{color-scheme:dark;--bg:#101820;--panel:#1c2933;--panel2:#263743;--gold:#d6a84f;--cyan:#55c7d9;--red:#e45b55;--green:#65c78a;--muted:#9fb0ba}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#30424d 0,#101820 65%);color:#f3f5f6;font-family:Tahoma,Arial,sans-serif;min-height:100vh}
+header{padding:18px 16px;text-align:center;border-bottom:1px solid #52616a;background:#0b1218cc}h1{margin:0;color:var(--gold);font-size:clamp(22px,4vw,34px)}header p{margin:8px 0 0;color:#c3cdd2;font-size:13px}
+main{max-width:1100px;margin:auto;padding:14px;display:grid;gap:14px}.windscreen{height:150px;border:8px solid #303c43;border-radius:18px 18px 8px 8px;background:linear-gradient(#172c3b,#71909b 62%,#384b48 63%,#182923);position:relative;overflow:hidden;box-shadow:inset 0 0 25px #000}.windscreen:before{content:"";position:absolute;left:0;right:0;bottom:24px;height:3px;background:#d5c18b;box-shadow:0 13px #d5c18b,0 26px #d5c18b;transform:perspective(100px) rotateX(20deg)}.wind-label{position:absolute;top:10px;right:12px;background:#071018aa;padding:6px 10px;border-radius:7px;font-size:12px}
+.dashboard{background:linear-gradient(145deg,#293943,#111b22);border:2px solid #56636a;border-radius:18px;padding:14px;box-shadow:0 14px 35px #0008}.meters{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.meter{background:#080e12;border:3px solid #64727a;border-radius:50%;aspect-ratio:1;max-width:160px;width:100%;margin:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:inset 0 0 18px #000}.meter strong{font-size:clamp(24px,5vw,38px);color:var(--green);font-variant-numeric:tabular-nums}.meter span{font-size:12px;color:#b7c5cb}.meter small{color:var(--gold);margin-top:5px}
+.status{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:12px}.pill{background:#10191f;border:1px solid #53636d;padding:7px 11px;border-radius:20px;font-size:12px;color:#d5e0e5}
+.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.control{background:var(--panel);border:1px solid #465762;border-radius:14px;padding:14px;min-width:0}.control h2{font-size:16px;margin:0 0 12px;color:var(--gold)}.range-row{display:flex;align-items:center;gap:10px}.range-row input{width:100%;accent-color:var(--cyan)}output{min-width:54px;text-align:center;background:#0b1218;padding:8px;border-radius:8px;font-weight:bold;color:var(--cyan)}input[type=range]{touch-action:pan-y}
+.lever-buttons{display:flex;gap:7px;flex-wrap:wrap}.lever-buttons button,.actions button{border:1px solid #667781;background:#30434f;color:#fff;border-radius:9px;padding:10px 12px;font-weight:bold;cursor:pointer}.lever-buttons button.active{background:#8a6529;border-color:#e5bd67;color:#fff}.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.actions button{min-height:48px}.actions button.on{background:#245b45;border-color:#65c78a}.actions .danger{background:#762d2b;border-color:#e45b55}.actions .wide{grid-column:1/-1}
+.note{color:#aebdc5;font-size:12px;line-height:1.7;margin:0}.footer{text-align:center;color:#8fa0aa;font-size:11px;padding:5px 0 18px}
+@media(max-width:620px){.meters{gap:5px}.meter{border-width:2px}.controls{grid-template-columns:1fr}.windscreen{height:120px}.actions{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header><h1>القطار الواقعي — كابينة القيادة</h1><p>نموذج تجريبي تفاعلي للتحكم في الجر والفرامل والأنظمة المساعدة</p></header>
+<main>
+<section class="windscreen" aria-label="الزجاج الأمامي"><span class="wind-label" id="viewStatus">المسار أمامك — وضع تجريبي</span></section>
+<section class="dashboard">
+<div class="meters">
+<div class="meter"><strong id="speed">0</strong><span>السرعة كم/س</span><small id="speedState">متوقف</small></div>
+<div class="meter"><strong id="brakeRead">0%</strong><span>ضغط الفرامل</span><small>فرامل الخدمة</small></div>
+<div class="meter"><strong id="powerRead">0%</strong><span>قوة الجر</span><small>المحرك</small></div>
+</div>
+<div class="status"><span class="pill" id="direction">الاتجاه: أمام</span><span class="pill" id="hornState">السرينة: مغلقة</span><span class="pill" id="lightState">الأنوار: مغلقة</span><span class="pill" id="wiperState">المساحات: متوقفة</span></div>
+</section>
+<section class="controls">
+<div class="control"><h2>ذراع الجر — زيادة قوة المحرك</h2><div class="range-row"><input id="throttle" type="range" min="0" max="100" step="5" value="0"><output id="throttleOut">0%</output></div><p class="note">ارفع الذراع تدريجياً لزيادة قوة الجر. عند إرجاعه للصفر تقل القوة ويبدأ القطار في التهدئة الطبيعية.</p></div>
+<div class="control"><h2>ذراع الفرامل — فرملة تدريجية</h2><div class="range-row"><input id="brake" type="range" min="0" max="100" step="5" value="0"><output id="brakeOut">0%</output></div><p class="note">اسحب تدريجياً لزيادة ضغط الفرامل. كلما زادت النسبة زاد التباطؤ. فرامل الطوارئ لها زر مستقل.</p></div>
+<div class="control"><h2>محدد الاتجاه</h2><div class="lever-buttons"><button class="active" data-dir="forward">أمام</button><button data-dir="neutral">تعادل</button><button data-dir="reverse">خلف</button></div></div>
+<div class="control"><h2>أنظمة الكابينة</h2><div class="actions"><button id="horn">📢 السرينة</button><button id="lights">💡 الأنوار</button><button id="wipers">🌧️ المسّاحات</button><button id="bell">🔔 جرس التنبيه</button><button class="danger" id="emergency">🛑 فرامل طوارئ</button><button id="release">تحرير الفرامل</button></div></div>
+</section>
+<p class="note">تنبيه: هذه محاكاة أولية للواجهة واستجابة الحركة، وليست نظام قيادة أو فرامل معتمداً لقطار حقيقي. لا تتصل بقطار أو معدات فعلية.</p>
+<div class="footer">REAL TRAIN • تجربة قيادة تجريبية</div>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+let speed=0,throttle=0,brake=0,direction='forward',emergency=false;
+let horn=false,lights=false,wipers=false,bell=false,last=performance.now();
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function update(){
+$('speed').textContent=Math.round(speed);
+$('brakeRead').textContent=Math.round(brake)+'%';
+$('powerRead').textContent=Math.round(throttle)+'%';
+$('throttleOut').textContent=throttle+'%';$('brakeOut').textContent=brake+'%';
+$('speedState').textContent=speed<0.5?'متوقف':emergency?'فرملة طوارئ':brake>0?'يقلل السرعة':'يتحرك';
+$('direction').textContent='الاتجاه: '+(direction==='forward'?'أمام':direction==='reverse'?'خلف':'تعادل');
+$('hornState').textContent='السرينة: '+(horn?'تعمل':'مغلقة');
+$('lightState').textContent='الأنوار: '+(lights?'مضاءة':'مغلقة');
+$('wiperState').textContent='المساحات: '+(wipers?'تعمل':'متوقفة');
+$('viewStatus').textContent=emergency?'فرملة طوارئ مفعلة':speed>0.5?'القطار يتحرك — راقب السرعة':'المسار أمامك — القطار متوقف';
+}
+$('throttle').addEventListener('input',e=>{throttle=+e.target.value;if(throttle>0){emergency=false;if(brake>0){brake=0;$('brake').value=0}}update()});
+$('brake').addEventListener('input',e=>{brake=+e.target.value;if(brake>0)throttle=0;$('throttle').value=throttle;update()});
+document.querySelectorAll('[data-dir]').forEach(b=>b.addEventListener('click',()=>{if(speed>1&&b.dataset.dir!==direction){direction='neutral'}else{direction=b.dataset.dir}document.querySelectorAll('[data-dir]').forEach(x=>x.classList.toggle('active',x===b));update()}));
+function toggle(id,key){$(id).addEventListener('click',()=>{if(key==='horn')horn=!horn;if(key==='lights')lights=!lights;if(key==='wipers')wipers=!wipers;if(key==='bell')bell=!bell;$(id).classList.toggle('on',({horn,lights,wipers,bell})[key]);update()})}
+toggle('horn','horn');toggle('lights','lights');toggle('wipers','wipers');toggle('bell','bell');
+$('emergency').addEventListener('click',()=>{emergency=true;throttle=0;brake=100;$('throttle').value=0;$('brake').value=100;update()});
+$('release').addEventListener('click',()=>{emergency=false;brake=0;$('brake').value=0;update()});
+function frame(now){const dt=Math.min((now-last)/1000,.1);last=now;
+if(emergency){speed=Math.max(0,speed-2.8*dt)}else if(brake>0){speed=Math.max(0,speed-(0.12+brake*.035)*dt)}else if(direction!=='neutral'&&throttle>0){speed=Math.min(160,speed+(throttle*.012)*dt)}else{speed=Math.max(0,speed-.035*dt)}
+update();requestAnimationFrame(frame)}
+update();requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
