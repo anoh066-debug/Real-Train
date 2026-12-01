@@ -53,27 +53,45 @@ function positionAt(distance){let i=1;while(i<pathMeters.length-1&&pathMeters[i]
 function animateTrain(ts){if(!trainRunning)return;if(!lastFrame)lastFrame=ts;const dt=Math.min((ts-lastFrame)/1000,.1);lastFrame=ts;const total=pathMeters[pathMeters.length-1];const speed=Number(document.getElementById('speedControl').value)/3.6;travelled+=speed*dt;if(travelled>=total){travelled=total;stopTrain();document.getElementById('trainReadout').textContent='وصل الجرار لنهاية المقطع';}else document.getElementById('trainReadout').textContent='سرعة المحاكاة '+document.getElementById('speedControl').value+' كم/س · قطع '+(travelled/1000).toFixed(2)+' كم';trainMarker.setLatLng(positionAt(travelled));if(trainRunning)animationFrame=requestAnimationFrame(animateTrain);}
 function startTrain(){if(!trainMarker||pathMeters.length<2)return;const total=pathMeters[pathMeters.length-1];if(travelled>=total){travelled=0;trainMarker.setLatLng(railwayWays[Number(document.getElementById('trackSelect').value)].coords[0]);}trainRunning=true;lastFrame=0;animationFrame=requestAnimationFrame(animateTrain);}
 const status=document.getElementById('status');
-const bbox='22,24.5,31.8,36.9';
-const query='[out:json][timeout:180];(way["railway"~"^(rail|narrow_gauge|light_rail|tram|subway|construction|disused|abandoned|preserved|monorail)$"]('+bbox+');node["railway"~"^(station|halt|tram_stop|stop|yard|depot)$"]('+bbox+'););out geom;';
+const regions=[
+{label:'شمال غرب مصر',bbox:'26.9,24.5,31.8,30.7'},
+{label:'شمال شرق مصر',bbox:'26.9,30.7,31.8,36.9'},
+{label:'جنوب غرب مصر',bbox:'22,24.5,26.9,30.7'},
+{label:'جنوب شرق مصر',bbox:'22,30.7,26.9,36.9'}
+];
+function makeQuery(bbox){return '[out:json][timeout:35];(way["railway"~"^(rail|narrow_gauge|light_rail|tram|subway|construction|disused|abandoned|preserved|monorail)$"]('+bbox+');node["railway"~"^(station|halt|tram_stop|stop|yard|depot)$"]('+bbox+'););out geom;';}
 function style(tags){const r=tags.railway||'';if(r==='construction'||tags.construction)return{color:'#268b65',weight:3,dashArray:'7 5'};if(r==='disused'||r==='abandoned'||r==='razed')return{color:'#777',weight:2,dashArray:'5 5'};if(['light_rail','tram','subway','monorail'].includes(r))return{color:'#d28a25',weight:3};return{color:'#b33b32',weight:3};}
 function stationName(t){return t.name||t['name:ar']||t['name:en']||'محطة / منشأة غير مسماة';}
-async function load(){document.getElementById('load').disabled=true;status.textContent='جارٍ طلب بيانات السكك من خوادم OpenStreetMap… قد يستغرق التحميل بعض الوقت.';layers.clearLayers();try{
+async function load(){
+const button=document.getElementById('load');button.disabled=true;
+status.textContent='بدأ تحميل شبكة مصر على 4 مناطق بالتتابع…';
+layers.clearLayers();railwayWays.length=0;
+let allElements=[],failed=[];
 const endpoints=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
-let data=null,lastError=null;
-for(const endpoint of endpoints){try{const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:'data='+encodeURIComponent(query)});if(!response.ok)throw new Error('HTTP '+response.status);data=await response.json();break;}catch(e){lastError=e;}}
-if(!data)throw lastError||new Error('تعذر الاتصال بخدمة البيانات');
-let lineCount=0,nodeCount=0; railwayWays.length=0;
-for(const el of data.elements||[]){const t=el.tags||{};
-if(el.type==='way'&&el.geometry){const coords=el.geometry.map(p=>[p.lat,p.lon]);railwayWays.push({coords,tags:t});const layer=L.polyline(coords,style(t)).bindPopup('<b>'+stationName(t)+'</b><br>نوع العنصر: خط سكك<br>railway='+ (t.railway||'غير محدد')+'<br>usage='+(t.usage||'غير مسجل')+'<br>service='+(t.service||'غير مسجل')+'<br>electrified='+(t.electrified||'غير مسجل'));layers.addLayer(layer);lineCount++;}
-else if(el.type==='node'&&el.lat&&el.lon){const marker=L.circleMarker([el.lat,el.lon],{radius:5,color:'#172a35',weight:1,fillColor:'#f0cf91',fillOpacity:.95}).bindPopup('<b>'+stationName(t)+'</b><br>تصنيف OSM: '+(t.railway||'غير محدد')+'<br>المشغل: '+(t.operator||'غير مسجل'));layers.addLayer(marker);nodeCount++;}}
+try{
+for(let i=0;i<regions.length;i++){
+const region=regions[i];status.textContent='تحميل '+region.label+' ('+(i+1)+' من '+regions.length+')…';
+let data=null;
+for(const endpoint of endpoints){
+const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),40000);
+try{const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:'data='+encodeURIComponent(makeQuery(region.bbox)),signal:controller.signal});if(!response.ok)throw new Error('HTTP '+response.status);data=await response.json();break;}catch(e){}finally{clearTimeout(timer);}
+}
+if(data)allElements.push(...(data.elements||[]));else failed.push(region.label);
+}
+if(!allElements.length)throw new Error('لم تستجب خوادم البيانات لأي منطقة.');
+const seenWays=new Set(),seenNodes=new Set();let lineCount=0,nodeCount=0;
+for(const el of allElements){const t=el.tags||{};
+if(el.type==='way'&&el.geometry&&!seenWays.has(el.id)){seenWays.add(el.id);const coords=el.geometry.map(p=>[p.lat,p.lon]);railwayWays.push({coords,tags:t});const layer=L.polyline(coords,style(t)).bindPopup('<b>'+stationName(t)+'</b><br>نوع العنصر: خط سكك<br>railway='+(t.railway||'غير محدد')+'<br>usage='+(t.usage||'غير مسجل')+'<br>service='+(t.service||'غير مسجل')+'<br>electrified='+(t.electrified||'غير مسجل'));layers.addLayer(layer);lineCount++;}
+else if(el.type==='node'&&el.lat&&el.lon&&!seenNodes.has(el.id)){seenNodes.add(el.id);const marker=L.circleMarker([el.lat,el.lon],{radius:5,color:'#172a35',weight:1,fillColor:'#f0cf91',fillOpacity:.95}).bindPopup('<b>'+stationName(t)+'</b><br>تصنيف OSM: '+(t.railway||'غير محدد')+'<br>المشغل: '+(t.operator||'غير مسجل'));layers.addLayer(marker);nodeCount++;}}
 if(layers.getLayers().length)map.fitBounds(layers.getBounds(),{padding:[15,15]});
 const select=document.getElementById('trackSelect');select.innerHTML='';
 const candidates=railwayWays.map((w,i)=>({i,len:w.coords.reduce((sum,p,j)=>j?sum+meters(w.coords[j-1],p):0,0),tags:w.tags})).filter(x=>x.len>250).sort((a,b)=>b.len-a.len).slice(0,300);
 for(const c of candidates){const o=document.createElement('option');o.value=c.i;o.textContent=(c.tags.name||c.tags['name:ar']||c.tags.railway||'خط بدون اسم')+' · '+(c.len/1000).toFixed(1)+' كم';select.appendChild(o);}
 const has=candidates.length>0;select.disabled=!has;document.getElementById('speedControl').disabled=!has;document.getElementById('startTrain').disabled=!has;document.getElementById('stopTrain').disabled=!has;
 if(has)setTrainPath(Number(select.value));
-status.textContent='تم تحميل '+lineCount+' مقطع خط و'+nodeCount+' نقطة محطة / منشأة من بيانات OSM. هذه أعداد العناصر المعادة في هذا الطلب وليست إحصاءً رسمياً للشبكة.';
-}catch(e){status.textContent='لم يكتمل التحميل: '+(e&&e.message?e.message:'خطأ اتصال')+'. جرّب مرة أخرى؛ قد تكون خدمة Overpass مزدحمة.';}finally{document.getElementById('load').disabled=false;}}
+status.textContent='تم تحميل '+lineCount+' مقطع خط و'+nodeCount+' نقطة محطة / منشأة من بيانات OSM.'+(failed.length?' لم تكتمل المناطق: '+failed.join('، ')+'. اضغط التحميل لإعادة المحاولة.':' تم تحميل المناطق الأربع.');
+}catch(e){status.textContent='لم يكتمل التحميل: '+(e&&e.message?e.message:'خطأ اتصال')+'. اضغط زر التحميل لإعادة المحاولة.';}finally{button.disabled=false;}
+}
 document.getElementById('load').addEventListener('click',load);
 document.getElementById('trackSelect').addEventListener('change',e=>setTrainPath(Number(e.target.value)));
 document.getElementById('startTrain').addEventListener('click',startTrain);
