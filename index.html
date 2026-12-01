@@ -22,18 +22,17 @@
 <section id="map" class="screen">
 <div class="pagehead"><button data-home>رجوع</button><h2>خريطة شبكة السكك الحديدية المصرية</h2></div>
 <div class="panel">
-<h3>الخريطة المرجعية المصرية</h3>
-<p class="muted">خريطة Rail Report التفاعلية — تعرض خطوط الركاب والقطار الخفيف والخطوط الأخرى والمتوقفة وتحت الإنشاء وفق البيانات المتاحة. اضغط على الخط أو المحطة داخل الخريطة لمعرفة مصدرها عند توفره.</p>
-<div style="width:100%;height:min(72vh,760px);min-height:480px;border:1px solid #657985;border-radius:12px;overflow:hidden;background:#0b141b">
-<iframe title="خريطة السكك الحديدية المصرية من Rail Report" src="https://www.railreport.org/map/Egypt" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" style="width:100%;height:100%;border:0;background:#fff"></iframe>
+<h3>خريطة مصر التفاعلية</h3>
+<p class="muted">تعرض خطوط السكك الحديدية ومحطاتها من بيانات OpenStreetMap عند تحميلها. اضغط على خط أو محطة لعرض الوسوم المتاحة. وجود الخط على الخريطة لا يؤكد أنه مستخدم حالياً أو مخصص لقطارات الركاب.</p>
+<div style="width:100%;height:min(76vh,820px);min-height:500px;border:1px solid #657985;border-radius:12px;overflow:hidden;background:#0b141b">
+<iframe title="خريطة شبكة السكك الحديدية المصرية التفاعلية" src="docs/egypt-rail-map.html" loading="lazy" style="width:100%;height:100%;border:0;background:#fff"></iframe>
 </div>
-<div class="actions"><a href="https://www.railreport.org/map/Egypt" target="_blank" rel="noopener noreferrer" style="flex:1;text-align:center;border:1px solid #9d8354;background:linear-gradient(135deg,#263b49,#182631);color:#fff;padding:12px 16px;border-radius:10px;font-weight:bold;text-decoration:none">فتح الخريطة في صفحة مستقلة</a></div>
+<div class="actions"><a href="docs/egypt-rail-map.html" target="_blank" rel="noopener noreferrer" style="flex:1;text-align:center;border:1px solid #9d8354;background:linear-gradient(135deg,#263b49,#182631);color:#fff;padding:12px 16px;border-radius:10px;font-weight:bold;text-decoration:none">فتح خريطة الشبكة بشكل مستقل</a></div>
 </div>
 <div class="panel">
-<h3>مهم قبل استخدامها في الرحلات</h3>
-<p class="muted">هذه خريطة مرجعية خارجية وليست بعدُ قاعدة بيانات محلية داخل اللعبة. تصنيف الخطوط يعتمد على بيانات OpenStreetMap وOpenRailwayMap ومصادر المحطات؛ لذلك لا نعتبر كل خط غير مصنف خط بضائع مؤكداً، ولا نعتبر كل محطة نقطة توقف تشغيلية مؤكدة.</p>
-<p class="muted">مصدر إضافي لبيانات خطوط السكك: Humanitarian OpenStreetMap Team (HOT) عبر Humanitarian Data Exchange — ترخيص ODbL. سنستورد البيانات الجغرافية إلى ملفات اللعبة في مرحلة تالية مع حفظ الإسناد والترخيص وتاريخ الاستخراج.</p>
-<p class="muted">الإسناد: © OpenStreetMap contributors · بيانات مرجعية من Rail Report وHOT/HDX. بيانات OpenStreetMap مرخصة وفق ODbL.</p>
+<h3>مصادر البيانات وحدودها</h3>
+<p class="muted">مصدر الخطوط والمحطات: OpenStreetMap عبر Overpass API. الإسناد: © OpenStreetMap contributors — ترخيص ODbL 1.0. الخريطة تسحب البيانات عند فتحها؛ يلزم اتصال بالإنترنت.</p>
+<p class="muted">الخطوط المتوقفة وتحت الإنشاء تُعرض وفق الوسوم الموجودة فقط. لا نعتبر الخط غير المصنف خط بضائع مؤكداً، ولا نعتبر محطة OSM نقطة توقف تشغيلية مؤكدة. لم يتم بعد ربط قطار متحرك بمسار فعلي.</p>
 </div>
 </section>
 <section id="trains" class="screen"><div class="pagehead"><button data-home>رجوع</button><h2>اختيار الجرار</h2></div><div class="grid2"><div class="option selected"><h3>Class 66</h3><p>اختيار أولي لمشروع الجرار. سنضيف النموذج والأبعاد والأصوات بعد اعتماد المراجع المناسبة.</p><button class="primary" data-train="Class 66">اختيار هذا الجرار</button></div><div class="option"><h3>GE ديزل مصري</h3><p>إضافة مستهدفة لاحقًا بعد تحديد الطراز المصري المرجعي الصحيح.</p><button data-train="GE ديزل">اختيار هذا الجرار</button></div></div><div class="panel"><h3>الجرار المختار</h3><p id="selectedTrain">Class 66</p></div></section>
