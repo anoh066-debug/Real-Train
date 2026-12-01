@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>محاكي ES30ACi المصري | Real Train</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101820;color:#f4eee2;font-family:Tahoma,Arial}header{padding:12px 16px;background:#172630;border-bottom:1px solid #987b4e;display:flex;justify-content:space-between;gap:10px;align-items:center}h1{font-size:18px;margin:0;color:#e5c58d}small{color:#c4cbd0}#stage{height:58vh;min-height:340px;position:relative;background:linear-gradient(#8197a0,#d2b994 65%,#4d5147)}canvas{display:block;width:100%;height:100%}.hud{position:absolute;top:12px;left:12px;background:#0b141ddd;padding:12px;border:1px solid #9b845c;border-radius:12px;direction:rtl}.speed{font-size:30px;color:#f2d28f;font-weight:bold}.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px}.panel{background:#192832;border:1px solid #536873;border-radius:12px;padding:12px}.panel label{display:flex;justify-content:space-between;margin-bottom:8px}.panel input{width:100%;accent-color:#d8b777}button{background:#344956;color:white;border:1px solid #9d8354;border-radius:9px;padding:10px;margin:3px}button.active{background:#a77b3c;color:#101820}.actions{display:flex;flex-wrap:wrap;gap:5px}.note{padding:10px 14px;color:#c6d0d3;font-size:12px;line-height:1.7}a{color:#e4c58d}@media(max-width:560px){#stage{height:52vh}.controls{grid-template-columns:1fr}.hud{font-size:12px}.speed{font-size:24px}}
+</style></head><body>
+<header><div><h1>القطار الواقعي — جرار مصر ES30ACi</h1><small>نموذج قيادة ثلاثي الأبعاد أولي مبني على مواصفات الطراز الحقيقي</small></div><a href="index.html">الرئيسية</a></header>
+<div id="stage"><div class="hud"><div>سرعة القطار</div><div class="speed"><span id="speed">0</span> <small>كم/س</small></div><div>قوة الجر: <b id="power">0</b>%</div><div>الفرامل: <b id="brakev">0</b>%</div></div></div>
+<div class="controls">
+<section class="panel"><label><b>ذراع الجر</b><b id="throttleV">0%</b></label><input id="throttle" type="range" min="0" max="100" value="0"><label style="margin-top:12px"><b>الفرامل التدريجية</b><b id="brakeV">0%</b></label><input id="brake" type="range" min="0" max="100" value="0"></section>
+<section class="panel"><b>أنظمة الجرار</b><div class="actions"><button id="horn">📢 السرينة</button><button id="lights">💡 الأنوار</button><button id="wipers">مسّاحات الزجاج</button><button id="emergency">فرامل طوارئ</button><button id="reset">إعادة ضبط</button></div><p><small>التحكمات تؤثر على سرعة النموذج التجريبي. الأصوات وأنظمة الجرار التفصيلية ستضاف بعد توفير تسجيلات ومراجع مرخصة.</small></p></section>
+</div>
+<div class="note">مرجع الطراز: Wabtec ES30ACi — ستة محاور دفع، وزن أقصى 135 طن، مقياس سكة 1435 مم، وسرعة قصوى منشورة 140 كم/س. المجسم الحالي هندسة ثلاثية الأبعاد أولية وليس نسخة مطابقة للمخططات الصناعية. <a href="https://www.wabteccorp.com/locomotive/medium-weight-locomotives/es30aci-locomotive" target="_blank">مواصفات Wabtec</a> · <a href="https://commons.wikimedia.org/wiki/File:Egyptian_Railways_(ENR)_GE_ES30ACi.jpg" target="_blank">صورة جرار مصري موثقة</a></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const stage=document.getElementById('stage'),scene=new THREE.Scene();scene.background=new THREE.Color(0x9eb0b5);scene.fog=new THREE.Fog(0x9eb0b5,45,180);
+const camera=new THREE.PerspectiveCamera(48,stage.clientWidth/stage.clientHeight,.1,500);camera.position.set(10,8,14);camera.lookAt(0,2,0);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(stage.clientWidth,stage.clientHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;stage.prepend(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xe6f2ff,0x594c3b,2));const sun=new THREE.DirectionalLight(0xffedcf,3);sun.position.set(-8,18,10);sun.castShadow=true;scene.add(sun);
+const mat=(c,m=0)=>new THREE.MeshStandardMaterial({color:c,metalness:m,roughness:.55});
+const blue=mat(0x173e55,.45),cream=mat(0xd8d1b9,.18),dark=mat(0x182027,.5),glass= new THREE.MeshStandardMaterial({color:0x172c36,metalness:.55,roughness:.12}),yellow=mat(0xe2b84e,.35),steel=mat(0x777f80,.8);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(250,250),mat(0x777568));ground.rotation.x=-Math.PI/2;ground.position.y=-.05;ground.receiveShadow=true;scene.add(ground);
+const train=new THREE.Group();scene.add(train);
+function box(parent,w,h,d,x,y,z,material){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function cyl(parent,r1,r2,len,x,y,z,material,rotZ=0){const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,len,20),material);o.rotation.z=rotZ;o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o}
+// long hood, raised cab and sloped noses
+box(train,2.9,1.9,8.2,0,2.15,0,blue);
+box(train,2.94,.22,8.22,0,1.18,0,cream);
+box(train,2.98,.22,8.25,0,3.12,0,cream);
+box(train,2.88,.35,2.05,0,3.23,2.8,blue);
+box(train,2.88,.35,2.05,0,3.23,-2.8,blue);
+box(train,2.94,1.65,2.25,0,2.35,2.85,blue);
+box(train,2.94,1.65,2.25,0,2.35,-2.85,blue);
+// cab front windows at both ends
+for(const z of [-4.0,4.0]){for(const x of [-.83,.83])box(train,.72,.7,.045,x,2.78,z,glass);box(train,.16,.12,.08,x,1.88,z, yellow)}
+// roof equipment and cooling fan housings
+box(train,2.4,.32,2.2,0,3.48,-1.15,dark);box(train,2.45,.3,1.5,0,3.48,1.05,dark);
+for(let i=0;i<3;i++){const fan=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.12,24),steel);fan.position.set(0,3.69,-1.65+i*.5);train.add(fan)}
+// side vents
+for(const z of [-1.9,-1.35,-.8,-.25,.3,.85,1.4]){box(train,.035,.72,.34,1.48,2.45,z,steel);box(train,.035,.72,.34,-1.48,2.45,z,steel)}
+// side access panels and handrails
+for(const x of [-1.51,1.51]){for(let z=-3.8;z<=3.8;z+=.7)box(train,.035,.45,.035,x,1.78,z,yellow);for(let z=-3.8;z<3.7;z+=.2)box(train,.035,.035,.22,x,2.02,z,yellow)}
+// bogies and six wheels (three axles per bogie)
+for(const zc of [-2.65,2.65]){box(train,2.45,.48,2.35,0,.82,zc,dark);for(const z of [zc-.82,zc,zc+.82])for(const x of [-1.32,1.32]){const w=cyl(train,.56,.56,.24,x,.67,z,steel,Math.PI/2);const hub=cyl(train,.22,.22,.27,x,.67,z,yellow,Math.PI/2);}}
+box(train,2.2,.35,1,0,.55,4.1,dark);box(train,2.2,.35,1,0,.55,-4.1,dark);
+// buffers and couplers
+for(const z of [-4.25,4.25]){for(const x of [-.95,.95])cyl(train,.17,.17,.32,x,1.0,z,steel,Math.PI/2);box(train,.45,.22,.55,0,.85,z,dark)}
+// rails, sleepers and ballast
+for(let z=-100;z<150;z+=.65){box(scene,3.6,.12,.28,0,.12,z,mat(0x554b40));}
+for(const x of [-.75,.75])box(scene,.12,.13,250,x,.23,25,steel);
+for(let x=-2.3;x<=2.3;x+=.38){const rail=box(scene,.12,.1,250,x,.31,25,steel)}
+// trackside poles
+for(let z=-45;z<100;z+=24){box(scene,.12,5,.12,4,2.5,z,steel);box(scene,.9,.16,.16,4,4.7,z,mat(0xb52c25))}
+let speed=0,travel=0,lights=false,wipers=false;const throttle=document.getElementById('throttle'),brake=document.getElementById('brake');
+function updateLabels(){document.getElementById('throttleV').textContent=throttle.value+'%';document.getElementById('brakeV').textContent=brake.value+'%';document.getElementById('power').textContent=throttle.value;document.getElementById('brakev').textContent=brake.value;document.getElementById('brakeV').textContent=brake.value+'%'}
+throttle.oninput=updateLabels;brake.oninput=updateLabels;
+document.getElementById('emergency').onclick=()=>{brake.value=100;throttle.value=0;updateLabels()};
+document.getElementById('reset').onclick=()=>{speed=0;travel=0;throttle.value=0;brake.value=0;updateLabels()};
+document.getElementById('lights').onclick=e=>{lights=!lights;e.currentTarget.classList.toggle('active',lights)};
+document.getElementById('wipers').onclick=e=>{wipers=!wipers;e.currentTarget.classList.toggle('active',wipers)};
+document.getElementById('horn').onclick=()=>{const a=new AudioContext(),o=a.createOscillator(),g=a.createGain();o.type='sawtooth';o.frequency.value=115;g.gain.value=.08;o.connect(g);g.connect(a.destination);o.start();setTimeout(()=>{o.stop();a.close()},650)};
+let last=performance.now();function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.05);last=now;const t=Number(throttle.value)/100,b=Number(brake.value)/100;speed=Math.max(0,Math.min(140,speed+(t*1.15-b*2.5-.025)*dt*3.6));if(b>0&&speed<1)speed=0;travel+=speed/3.6*dt;train.position.z=travel%30;document.getElementById('speed').textContent=Math.round(speed);camera.position.x=10+Math.sin(now*.00012)*.7;camera.lookAt(0,1.9,train.position.z);renderer.render(scene,camera)}
+requestAnimationFrame(animate);addEventListener('resize',()=>{camera.aspect=stage.clientWidth/stage.clientHeight;camera.updateProjectionMatrix();renderer.setSize(stage.clientWidth,stage.clientHeight)});
+</script></body></html>
