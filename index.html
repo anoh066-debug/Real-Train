@@ -26,10 +26,32 @@ main{max-width:1180px;margin:auto;padding:14px}.top{text-align:center;padding:10
 .notice{margin-top:12px;padding:11px;border-radius:9px;background:#17242d;border:1px solid #5d6b73;color:#d5dfe2;font-size:12px;line-height:1.8}.notice.warning{border-color:#b74b3d;color:#ffd0c9;background:#351c1a}
 .note{color:#9eabb1;text-align:center;font-size:11px;line-height:1.8;padding:12px 5px 2px}footer{text-align:center;color:#c1a36d;padding:15px;font-size:13px}
 @media(max-width:650px){main{padding:8px}.instruments{grid-template-columns:repeat(2,minmax(0,1fr))}.window{height:245px;margin:8px 8px 0}.desk{padding:10px}.status{font-size:11px}}
+
+.menu-screen{min-height:calc(100vh - 28px);display:grid;place-items:center;text-align:center;padding:24px;background:radial-gradient(ellipse at 50% 20%,#435968,#14212b 58%,#080d12);border:1px solid #75838a;border-radius:20px;box-shadow:0 20px 65px #0009}
+.menu-inner{width:min(100%,720px)}.menu-screen h2{font-size:clamp(34px,7vw,58px);color:#f1d49c;margin:0 0 10px}.menu-screen .subtitle{color:#c2cdd1;letter-spacing:3px;font-size:12px;margin-bottom:28px}
+.menu-scene{height:clamp(170px,32vw,260px);border:1px solid #72838b;border-radius:14px;margin:0 auto 24px;max-width:650px;position:relative;overflow:hidden;background:linear-gradient(#819eae 0 54%,#a4a184 55% 68%,#3e4548 69%);display:flex;align-items:flex-end;justify-content:center}
+.menu-scene:before{content:"";position:absolute;bottom:-25%;left:36%;width:28%;height:85%;border-left:6px solid #45494a;border-right:6px solid #45494a;transform:perspective(120px) rotateX(20deg)}
+.menu-scene:after{content:"";position:absolute;bottom:8%;left:15%;right:15%;height:5px;background:#4a4d4e;box-shadow:0 13px #5a5145,0 26px #5a5145}
+.menu-train{z-index:1;margin-bottom:28px;width:54%;height:68px;border-radius:15px 22px 5px 5px;background:linear-gradient(#d9dedc 0 58%,#c33e32 59% 70%,#bfc7c8 71%);border:3px solid #4a5358;box-shadow:0 12px 0 #222a30}
+.menu-train:before{content:"";display:block;margin:9px auto;width:68%;height:24px;background:repeating-linear-gradient(90deg,#263c49 0 20%,#c5d0d1 20% 24%);border-radius:4px}
+.menu-screen button{max-width:360px;width:100%;padding:18px;font-size:19px}
+.menu-screen .disclaimer{max-width:580px;margin:18px auto 0;color:#bdc8cd;font-size:12px;line-height:1.8}
+body:not(.started) main> :not(#mainMenu){display:none}
+body.started #mainMenu{display:none}
+
 </style>
 </head>
 <body>
 <main>
+<section class="menu-screen" id="mainMenu">
+ <div class="menu-inner">
+  <h2>القطار الواقعي</h2>
+  <div class="subtitle">REAL TRAIN SIMULATOR</div>
+  <div class="menu-scene" aria-label="رسم توضيحي أولي لقطار ديزل"><div class="menu-train"></div></div>
+  <button class="primary" id="enterCab">ابدأ قيادة القطار</button>
+  <p class="disclaimer">المرحلة الأولى: شاشة البداية والدخول إلى نموذج كابينة القيادة. هذا رسم تجريبي وليس صورة جرار حقيقي أو محاكاة ثلاثية الأبعاد مكتملة.</p>
+ </div>
+</section>
 <header class="top"><h1>القطار الواقعي</h1><p>REAL TRAIN SIMULATOR</p></header>
 <div class="camera-bar"><button class="active" id="outsideBtn" type="button">الكاميرا الخارجية</button><button id="insideBtn" type="button">داخل كابينة السائق</button></div>\n<div class="outside" id="outsideView" aria-label="منظور خارجي تجريبي للقطار"><div class="horizon"></div><div class="rails"></div><div class="signal-post"></div><div class="train-shape"></div><div class="view-label">منظور خارجي — نموذج بصري أولي</div></div>\n<section class="cab" id="cabView" aria-label="نموذج أولي تفاعلي لكابينة السائق">
 <div class="window" id="frontWindow" aria-label="المنظر من الزجاج الأمامي"><div class="skyline"></div><div class="track"></div><div class="rails"></div><div class="sleepers"></div><div class="signal" title="إشارة حمراء تجريبية"></div></div>
@@ -54,6 +76,8 @@ main{max-width:1180px;margin:auto;padding:14px}.top{text-align:center;padding:10
 </main>
 <script>
 (() => {
+ const enterCab=document.getElementById('enterCab');
+ enterCab.addEventListener('click',()=>{document.body.classList.add('started');setCamera('inside');});
  const power=document.getElementById('power'), brake=document.getElementById('brake');
  const speedEl=document.getElementById('speed'), distanceEl=document.getElementById('distance');
  const powerOut=document.getElementById('powerOut'), brakeOut=document.getElementById('brakeOut');
