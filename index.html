@@ -1,123 +1,54 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101820">
-<title>كابينة السائق | القطار الواقعي</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101820">
+<title>القطار الواقعي | محاكي السكك الحديدية</title>
 <style>
-:root{color-scheme:dark;--gold:#d8ad62;--amber:#f39a38}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#354754,#101820 55%,#080d12);color:#f5f0e6;font-family:Tahoma,Arial,sans-serif}
-main{max-width:1180px;margin:auto;padding:14px}.top{text-align:center;padding:10px 0 15px}.top h1{margin:0;color:#f1d49c;font-size:clamp(27px,5vw,42px)}.top p{margin:7px 0;color:#b8c4c9;letter-spacing:3px;font-size:12px}
-.camera-bar{display:flex;gap:8px;margin:0 0 12px}.camera-bar button{min-width:0}.camera-bar button.active{background:linear-gradient(100deg,#b88b43,#e0bd79);color:#17212a;border:0}.outside{display:none;position:relative;height:clamp(260px,42vw,440px);margin:12px;border:2px solid #667780;border-radius:14px;overflow:hidden;background:linear-gradient(#9bb8cf 0 48%,#a9b28c 49% 62%,#6c6a58 63% 100%)}.outside.show{display:block}.outside .horizon{position:absolute;left:0;right:0;top:45%;height:18%;background:repeating-linear-gradient(90deg,transparent 0 5%,#b9a37d 5% 8%,transparent 8% 13%);opacity:.8}.outside .rails{height:76%;width:38%;bottom:-20%;border-left:7px solid #45494a;border-right:7px solid #45494a}.outside .train-shape{position:absolute;left:45%;bottom:12%;width:38%;height:24%;background:linear-gradient(#e5e4dc 0 60%,#c43d32 61% 69%,#ddd 70%);border:3px solid #555;border-radius:18px 28px 4px 4px;transform:skewY(-5deg);box-shadow:0 12px 0 #25292c}.outside .train-shape:before{content:"";position:absolute;left:12%;right:12%;top:12%;height:38%;background:repeating-linear-gradient(90deg,#263d4b 0 12%,#c6d1d4 12% 16%);border-radius:5px}.outside .signal-post{position:absolute;left:19%;top:28%;height:35%;width:7px;background:#333}.outside .signal-post:before{content:"";position:absolute;top:0;left:-8px;width:22px;height:30px;background:#222;border:2px solid #777;border-radius:5px;box-shadow:inset 0 5px #e34e3e,inset 0 -5px #49b878}.outside .view-label{position:absolute;top:12px;right:12px;background:#101820dd;padding:9px 12px;border-radius:8px;color:#f2d18e;font-size:13px}.cab{overflow:hidden;border:1px solid #71818a;border-radius:18px;background:linear-gradient(#1b2b36,#0d151d);box-shadow:0 20px 65px #0009}
-.window{position:relative;height:clamp(220px,36vw,390px);margin:12px 12px 0;border:10px solid #202d36;border-bottom-width:16px;border-radius:16px 16px 7px 7px;overflow:hidden;background:linear-gradient(#8da9b6 0%,#d3c9a7 62%,#8a987c 63%,#65735e 100%)}
-.skyline{position:absolute;left:0;right:0;bottom:36%;height:24%;background:linear-gradient(90deg,transparent 0 7%,#9b927b 7% 10%,transparent 10% 16%,#b0a58b 16% 20%,transparent 20% 30%,#a69a7d 30% 34%,transparent 34% 100%);opacity:.75}
-.track{position:absolute;left:50%;bottom:-5%;width:90%;height:58%;transform:translateX(-50%);background:linear-gradient(165deg,transparent 0 43%,#53575a 44% 46%,transparent 47%),linear-gradient(195deg,transparent 0 43%,#53575a 44% 46%,transparent 47%)}
-.rails{position:absolute;left:50%;bottom:-4%;width:72%;height:64%;transform:translateX(-50%);border-left:5px solid #55595b;border-right:5px solid #55595b;clip-path:polygon(47% 0,53% 0,100% 100%,0 100%)}
-.sleepers{position:absolute;left:50%;bottom:0;width:74%;height:55%;transform:translateX(-50%);background:repeating-linear-gradient(0deg,#564b3c 0 5px,transparent 5px 21px);clip-path:polygon(46% 0,54% 0,100% 100%,0 100%);opacity:.9}
-.window.moving .sleepers{animation:trackmove .32s linear infinite}@keyframes trackmove{to{background-position:0 21px}}
-.signal{position:absolute;left:17%;top:24%;width:9px;height:90px;background:#30383b;border-radius:5px}.signal:before{content:"";position:absolute;top:0;left:-9px;width:27px;height:39px;border-radius:7px;background:#252c30;border:2px solid #667178}.signal:after{content:"";position:absolute;top:8px;left:0;width:9px;height:9px;border-radius:50%;background:#e34e3e;box-shadow:0 13px 0 #5d6261,0 26px 0 #5d6261}
-.desk{padding:16px;background:linear-gradient(180deg,#25343e,#101820);border-top:2px solid #77838a}
-.status{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#d8c9a8;font-size:12px;margin-bottom:12px}
-.instruments{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.gauge,.control{background:linear-gradient(145deg,#1a2832,#0b1218);border:1px solid #52616b;border-radius:12px;padding:12px;text-align:center;min-height:100px}
-.gauge strong{display:block;font-size:clamp(23px,4vw,34px);color:#f2d18e;margin:8px 0}.gauge span,.control label{font-size:12px;color:#bac5ca}
-.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.control{display:flex;flex-direction:column;justify-content:center;gap:8px}.control input{width:100%;accent-color:var(--amber)}.control output{font-size:19px;color:#f4c77b;font-weight:bold}
-.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}button{border:1px solid #b89b63;background:linear-gradient(135deg,#263b49,#182631);color:#fff;padding:13px 18px;border-radius:10px;font-size:15px;font-weight:bold;cursor:pointer;flex:1;min-width:110px}button.primary{background:linear-gradient(100deg,#b88b43,#e0bd79);color:#17212a;border:0}button.danger{border-color:#a64d42;background:#492522}button:disabled{opacity:.45;cursor:not-allowed}
-.notice{margin-top:12px;padding:11px;border-radius:9px;background:#17242d;border:1px solid #5d6b73;color:#d5dfe2;font-size:12px;line-height:1.8}.notice.warning{border-color:#b74b3d;color:#ffd0c9;background:#351c1a}
-.note{color:#9eabb1;text-align:center;font-size:11px;line-height:1.8;padding:12px 5px 2px}footer{text-align:center;color:#c1a36d;padding:15px;font-size:13px}
-@media(max-width:650px){main{padding:8px}.instruments{grid-template-columns:repeat(2,minmax(0,1fr))}.window{height:245px;margin:8px 8px 0}.desk{padding:10px}.status{font-size:11px}}
-
-.menu-screen{min-height:calc(100vh - 28px);display:grid;place-items:center;text-align:center;padding:24px;background:radial-gradient(ellipse at 50% 20%,#435968,#14212b 58%,#080d12);border:1px solid #75838a;border-radius:20px;box-shadow:0 20px 65px #0009}
-.menu-inner{width:min(100%,720px)}.menu-screen h2{font-size:clamp(34px,7vw,58px);color:#f1d49c;margin:0 0 10px}.menu-screen .subtitle{color:#c2cdd1;letter-spacing:3px;font-size:12px;margin-bottom:28px}
-.menu-scene{height:clamp(170px,32vw,260px);border:1px solid #72838b;border-radius:14px;margin:0 auto 24px;max-width:650px;position:relative;overflow:hidden;background:linear-gradient(#819eae 0 54%,#a4a184 55% 68%,#3e4548 69%);display:flex;align-items:flex-end;justify-content:center}
-.menu-scene:before{content:"";position:absolute;bottom:-25%;left:36%;width:28%;height:85%;border-left:6px solid #45494a;border-right:6px solid #45494a;transform:perspective(120px) rotateX(20deg)}
-.menu-scene:after{content:"";position:absolute;bottom:8%;left:15%;right:15%;height:5px;background:#4a4d4e;box-shadow:0 13px #5a5145,0 26px #5a5145}
-.menu-train{z-index:1;margin-bottom:28px;width:54%;height:68px;border-radius:15px 22px 5px 5px;background:linear-gradient(#d9dedc 0 58%,#c33e32 59% 70%,#bfc7c8 71%);border:3px solid #4a5358;box-shadow:0 12px 0 #222a30}
-.menu-train:before{content:"";display:block;margin:9px auto;width:68%;height:24px;background:repeating-linear-gradient(90deg,#263c49 0 20%,#c5d0d1 20% 24%);border-radius:4px}
-.menu-screen button{max-width:360px;width:100%;padding:18px;font-size:19px}
-.menu-screen .disclaimer{max-width:580px;margin:18px auto 0;color:#bdc8cd;font-size:12px;line-height:1.8}
-body:not(.started) main> :not(#mainMenu){display:none}
-body.started #mainMenu{display:none}
-
-</style>
-</head>
-<body>
-<main>
-<section class="menu-screen" id="mainMenu">
- <div class="menu-inner">
-  <h2>القطار الواقعي</h2>
-  <div class="subtitle">REAL TRAIN SIMULATOR</div>
-  <div class="menu-scene" aria-label="رسم توضيحي أولي لقطار ديزل"><div class="menu-train"></div></div>
-  <button class="primary" id="enterCab">ابدأ قيادة القطار</button>
-  <p class="disclaimer">المرحلة الأولى: شاشة البداية والدخول إلى نموذج كابينة القيادة. هذا رسم تجريبي وليس صورة جرار حقيقي أو محاكاة ثلاثية الأبعاد مكتملة.</p>
- </div>
-</section>
-<header class="top"><h1>القطار الواقعي</h1><p>REAL TRAIN SIMULATOR</p></header>
-<div class="camera-bar"><button class="active" id="outsideBtn" type="button">الكاميرا الخارجية</button><button id="insideBtn" type="button">داخل كابينة السائق</button></div>\n<div class="outside" id="outsideView" aria-label="منظور خارجي تجريبي للقطار"><div class="horizon"></div><div class="rails"></div><div class="signal-post"></div><div class="train-shape"></div><div class="view-label">منظور خارجي — نموذج بصري أولي</div></div>\n<section class="cab" id="cabView" aria-label="نموذج أولي تفاعلي لكابينة السائق">
-<div class="window" id="frontWindow" aria-label="المنظر من الزجاج الأمامي"><div class="skyline"></div><div class="track"></div><div class="rails"></div><div class="sleepers"></div><div class="signal" title="إشارة حمراء تجريبية"></div></div>
-<div class="desk">
-<div class="status"><span>منظور السائق — نموذج HTML تفاعلي</span><span>مسار افتراضي للتجربة</span><span>إشارة أمامية: حمراء</span></div>
-<div class="instruments">
-<div class="gauge"><span>عداد السرعة</span><strong id="speed">0</strong><span>كم/س</span></div>
-<div class="gauge"><span>ضغط الفرامل</span><strong id="brakeRead">0%</strong><span>تحكم تجريبي</span></div>
-<div class="gauge"><span>قوة الجر</span><strong id="powerRead">0%</strong><span>تحكم المحرك</span></div>
-<div class="gauge"><span>المسافة المقطوعة</span><strong id="distance">0.00</strong><span>كم</span></div>
-</div>
-<div class="controls">
-<div class="control"><label for="power">متحكم قوة الجر</label><output id="powerOut">0%</output><input id="power" type="range" min="0" max="100" value="0"></div>
-<div class="control"><label for="brake">متحكم فرامل الخدمة</label><output id="brakeOut">0%</output><input id="brake" type="range" min="0" max="100" value="0"></div>
-</div>
-<div class="actions"><button class="primary" id="start">بدء الحركة</button><button id="pause">إيقاف مؤقت</button><button class="danger" id="reset">إعادة ضبط الرحلة</button></div>
-<div class="notice" id="message" role="status">القطار متوقف. ارفع قوة الجر ثم اضغط «بدء الحركة» لتجربة النموذج.</div>
-<div class="note">تنبيه: هذه محاكاة واجهة مبسطة لاختبار التصميم واستجابة أشرطة التحكم فقط. الإشارة الحمراء مرسومة للتوضيح وليست نظام إشارات حقيقيًا. لا تستخدم هذه القيم لمحاكاة تشغيل قطار فعلي؛ سنبني الفيزياء والفرامل والإشارات الواقعية لاحقًا داخل محرك ألعاب.</div>
-</div>
-</section>
-<footer>تصميم نوح سماره</footer>
+:root{color-scheme:dark;--gold:#e0bd79;--gold2:#f1d49c;--bg:#0b1218;--panel:#172630;--line:#536873;--muted:#bdc9ce}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#354754,#101820 58%,#080d12);color:#f5f0e6;font-family:Tahoma,Arial,sans-serif}main{max-width:1180px;margin:auto;padding:12px}button,input{font:inherit}button{border:1px solid #9d8354;background:linear-gradient(135deg,#263b49,#182631);color:#fff;padding:12px 16px;border-radius:10px;font-weight:bold;cursor:pointer}button.primary{background:linear-gradient(100deg,#b88b43,#e0bd79);color:#17212a;border:0}button.danger{border-color:#a64d42;background:#492522}button:disabled{opacity:.5}.screen{display:none}.screen.active{display:block}.hero,.panel,.tile,.cab{border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,#1b2b36,#0d151d);box-shadow:0 15px 45px #0005}.hero{padding:clamp(18px,4vw,38px);text-align:center;background:radial-gradient(ellipse at 50% 15%,#435968,#14212b 58%,#080d12)}h1{font-size:clamp(34px,7vw,58px);color:var(--gold2);margin:8px 0}.sub{color:#c2cdd1;letter-spacing:3px;font-size:12px}.scene{height:clamp(150px,28vw,230px);max-width:760px;margin:20px auto;border:1px solid #72838b;border-radius:14px;position:relative;overflow:hidden;background:linear-gradient(#819eae 0 52%,#a4a184 53% 67%,#3e4548 68%)}.scene:before{content:"";position:absolute;bottom:-28%;left:39%;width:22%;height:90%;border-left:6px solid #45494a;border-right:6px solid #45494a;transform:perspective(130px) rotateX(20deg)}.train{position:absolute;bottom:25%;left:24%;width:52%;height:65px;border:3px solid #4a5358;border-radius:14px 22px 5px 5px;background:linear-gradient(#d9dedc 0 58%,#c33e32 59% 70%,#bfc7c8 71%);box-shadow:0 12px 0 #222a30}.train:before{content:"";display:block;margin:8px auto;width:68%;height:24px;background:repeating-linear-gradient(90deg,#263c49 0 20%,#c5d0d1 20% 24%);border-radius:4px}.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;max-width:900px;margin:20px auto}.tile{min-height:105px;padding:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;color:#f7e4bd}.tile b{font-size:25px}.tile small,.muted{color:var(--muted);font-size:12px;line-height:1.8}.pagehead{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:5px 0 15px}.pagehead h2{color:var(--gold2);margin:0}.pagehead .grow{flex:1}.panel{padding:16px;margin:12px 0}.panel h3{margin:0 0 10px;color:var(--gold2)}.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.option{padding:14px;border:1px solid #657985;border-radius:12px;background:#12202a}.option.selected{border:2px solid var(--gold)}.option p{font-size:13px;color:var(--muted);line-height:1.8}.route{display:flex;align-items:center;overflow:auto;padding:22px 5px}.station{min-width:90px;text-align:center;color:var(--gold2);font-size:12px}.station:before{content:"";display:block;width:14px;height:14px;background:var(--gold);border:3px solid #394c58;border-radius:50%;margin:0 auto 9px}.line{height:4px;min-width:28px;background:#a28a5e;flex:1}.field{display:grid;gap:7px;margin:12px 0}.field input{background:#0c151c;color:white;border:1px solid #63747d;border-radius:9px;padding:12px}.checklist{display:grid;gap:9px}.check{display:flex;gap:10px;align-items:center;background:#101c24;padding:11px;border-radius:9px}.check input{accent-color:var(--gold);width:19px;height:19px}.camera{display:flex;gap:8px;margin:10px 0}.camera button.active{background:var(--gold);color:#17212a}.window{height:clamp(220px,36vw,370px);margin:10px;border:10px solid #202d36;border-radius:16px;position:relative;overflow:hidden;background:linear-gradient(#8da9b6 0%,#d3c9a7 62%,#8a987c 63%,#65735e 100%)}.track{position:absolute;left:50%;bottom:-5%;width:90%;height:58%;transform:translateX(-50%);border-left:6px solid #55595b;border-right:6px solid #55595b;clip-path:polygon(47% 0,53% 0,100% 100%,0 100%);background:repeating-linear-gradient(0deg,#564b3c 0 5px,transparent 5px 21px)}.window.moving .track{animation:move .3s linear infinite}@keyframes move{to{background-position:0 21px}}.signal{position:absolute;left:17%;top:24%;width:9px;height:90px;background:#30383b}.signal:after{content:"";position:absolute;top:8px;left:-9px;width:27px;height:39px;border-radius:7px;background:#252c30;border:2px solid #667178;box-shadow:inset 0 5px #e34e3e,inset 0 -5px #555}.desk{padding:14px}.gauges{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.gauge{background:#0b141b;border:1px solid #52616b;border-radius:10px;padding:12px;text-align:center}.gauge strong{display:block;color:var(--gold2);font-size:27px;margin:7px}.controls{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}.controls label{display:grid;gap:8px;background:#101c24;padding:12px;border-radius:10px}.controls input{width:100%;accent-color:#e0a24e}.notice{background:#17242d;border:1px solid #5d6b73;border-radius:9px;padding:12px;font-size:13px;line-height:1.8;margin-top:12px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions button{flex:1}footer{text-align:center;color:#c1a36d;padding:16px;font-size:12px}.fine{font-size:11px;color:#aebbc1;line-height:1.8;text-align:center;margin-top:14px}
+@media(max-width:650px){main{padding:7px}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}.gauges{grid-template-columns:repeat(2,1fr)}.controls{grid-template-columns:1fr}}
+</style></head><body><main>
+<section id="home" class="screen active"><div class="hero"><h1>القطار الواقعي</h1><div class="sub">REAL TRAIN SIMULATOR</div><div class="scene"><div class="train"></div></div><p class="muted">محاكي قيادة وإدارة رحلات القطارات — النسخة التجريبية الأولى</p>
+<div class="tiles">
+<button class="tile" data-go="missions"><b>🚦</b>المهام والرحلات<small>اختر رحلة وابدأ الخدمة</small></button>
+<button class="tile" data-go="map"><b>🗺️</b>خريطة الخطوط<small>المحطات والمسار</small></button>
+<button class="tile" data-go="trains"><b>🚆</b>اختيار الجرار<small>أسطول القاطرات</small></button>
+<button class="tile" data-go="cab"><b>🎛️</b>كابينة القيادة<small>منظور السائق والتحكم</small></button>
+<button class="tile" data-go="workshop"><b>🔧</b>الورشة والصيانة<small>فحص وإصلاح الجرار</small></button>
+<button class="tile" data-go="fuel"><b>⛽</b>التموين<small>وقود وزيوت وفحص</small></button>
+<button class="tile" data-go="profile"><b>👨‍✈️</b>ملف السائق<small>التقدم والإنجازات</small></button>
+<button class="tile" data-go="settings"><b>⚙️</b>الإعدادات<small>الصوت والتحكم</small></button>
+<button class="tile" data-go="about"><b>ℹ️</b>عن اللعبة<small>خطة التطوير</small></button>
+</div><p class="fine">هذه نسخة واجهة تفاعلية أولية. الرسوم الحالية تخطيطية وليست صورًا حقيقية أو عالمًا ثلاثي الأبعاد. سيتم تطوير المحاكاة الفيزيائية والبيئة ثلاثية الأبعاد في مرحلة محرك الألعاب.</p></div></section>
+<section id="map" class="screen"><div class="pagehead"><button data-home>رجوع</button><h2>خريطة الخط التجريبي</h2></div><div class="panel"><h3>مسار تدريبي افتراضي</h3><p class="muted">المسار التالي للتجربة فقط، وليس خريطة تشغيل أو جدولًا رسميًا لسكك حديد مصر.</p><div class="route"><div class="station">القاهرة</div><div class="line"></div><div class="station">بنها</div><div class="line"></div><div class="station">طنطا</div><div class="line"></div><div class="station">دمنهور</div><div class="line"></div><div class="station">الإسكندرية</div></div><div class="muted">حالة المسار: تدريب تجريبي · الإشارات والسرعات غير مرتبطة ببيانات تشغيل حقيقية.</div></div></section>
+<section id="trains" class="screen"><div class="pagehead"><button data-home>رجوع</button><h2>اختيار الجرار</h2></div><div class="grid2"><div class="option selected"><h3>Class 66</h3><p>اختيار أولي لمشروع الجرار. سنضيف النموذج والأبعاد والأصوات بعد اعتماد المراجع المناسبة.</p><button class="primary" data-train="Class 66">اختيار هذا الجرار</button></div><div class="option"><h3>GE ديزل مصري</h3><p>إضافة مستهدفة لاحقًا بعد تحديد الطراز المصري المرجعي الصحيح.</p><button data-train="GE ديزل">اختيار هذا الجرار</button></div></div><div class="panel"><h3>الجرار المختار</h3><p id="selectedTrain">Class 66</p></div></section>
+<section id="missions" class="screen"><div class="pagehead"><button data-home>رجوع</button><h2>المهام والرحلات</h2></div><div class="option"><h3>مهمة تدريب السائق</h3><p>تحرك من نقطة البداية، راقب لوحة العدادات، وتدرّب على التحكم. لا توجد حاليًا إشارات تشغيل فعلية أو تقييم سلامة حقيقي.</p><button class="primary" data-go="cab">بدء المهمة التجريبية</button></div><div class="option"><h3>رحلة ركاب — قيد التطوير</h3><p>ستضاف محطات التوقف وفتح الأبواب ومدة الوقوف وركاب الرحلة في مراحل لاحقة.</p></div><div class="option"><h3>قطار بضائع — قيد التطوير</h3><p>ستضاف العربات والحمولة والاقتران والمناورات لاحقًا.</p></div></section>
+<section id="workshop" class="screen"><div class="pagehead"><button data-home>رجوع</button><h2>الورشة والفحص</h2></div><div class="panel"><h3>قائمة فحص ما قبل الرحلة</h3><div class="checklist"><label class="check"><input type="checkbox"> فحص بصري خارجي للجرار</label><label class="check"><input type="checkbox"> فحص العجلات ومجموعة الحركة</label><label class="check"><input type="checkbox"> فحص خراطيم وتوصيلات الهواء</label><label class="check"><input type="checkbox"> فحص الأنوار وأجهزة التنبيه</label><label class="check"><input type="checkbox"> مراجعة لوحة العدادات</label></div><p class="muted">قائمة تعليمية داخل اللعبة فقط، وليست إجراء صيانة معتمدًا لقطار حقيقي.</p></div></section>
+<section id="fuel" class="screen"><div class="pagehead"><button data-home>رجوع</button><h2>التموين</h2></div><div class="panel"><h3>مركز التموين التجريبي</h3><div class="field"><label>كمية الوقود الافتراضية (لتر)</label><input id="fuelAmount" type="number" min="0" max="5000" value="1200"></div><div class="field"><label>مستوى الزيت الافتراضي (%)</label><input id="oilAmount" type="number" min="0" max="100" value="85"></div><button class="primary" id="saveFuel">حفظ بيانات التموين التجريبية</button><p id="fuelMessage" class="muted">لم يتم حفظ أي عملية بعد.</p></div></section>
+<section id="profile" class="screen"><div class="pagehead"><button data-home>رجوع</button><h2>ملف السائق</h2></div><div class="panel"><h3>ملف تدريبي</h3><p>الرتبة: متدرب</p><p>الرحلات المكتملة: 0</p><p>المسافة المسجلة: <span id="profileDistance">0.00</span> كم</p><p class="muted">ستضاف الخبرة والتقييم والإنجازات عند بناء نظام المهام.</p></div></section>
+<section id="settings" class="screen"><div class="pagehead"><button data-home>رجوع</button><h2>الإعدادات</h2></div><div class="panel"><h3>إعدادات العرض</h3><label class="check"><input id="soundToggle" type="checkbox"> تفعيل أصوات الواجهة عند توفر ملفات الصوت</label><label class="check"><input id="vibrationToggle" type="checkbox"> تفعيل الاهتزاز عند دعم الجهاز</label><p class="muted">هذه المفاتيح شكلية في النسخة الحالية؛ لم يتم ربط نظام صوت أو اهتزاز بعد.</p></div></section>
+<section id="about" class="screen"><div class="pagehead"><button data-home>رجوع</button><h2>خطة بناء اللعبة</h2></div><div class="panel"><h3>مراحل التطوير</h3><ol class="muted"><li>واجهة اللعبة والأقسام الأساسية.</li><li>اختيار الجرارات والعربات بمراجع موثوقة.</li><li>بناء بيئة ثلاثية الأبعاد ومسارات ومحطات.</li><li>فيزياء الجر والفرامل والإشارات والسرعات.</li><li>المناورات والورشة والتموين والمهام.</li><li>اختبار الأداء وتجهيز Android وiPhone وPC.</li></ol><p class="muted">لن نعتبر أي مرحلة مكتملة إلا بعد تنفيذها واختبارها.</p></div></section>
+<section id="cab" class="screen"><div class="pagehead"><button data-home>القائمة الرئيسية</button><h2>كابينة السائق</h2></div><div class="camera"><button id="insideBtn" class="active">منظور السائق</button><button id="outsideBtn">منظور خارجي</button></div><div class="cab"><div class="window" id="frontWindow"><div class="track"></div><div class="signal"></div></div><div class="desk"><div class="muted">مسار افتراضي · إشارة حمراء مرسومة للتوضيح</div><div class="gauges"><div class="gauge">السرعة<strong id="speed">0</strong>كم/س</div><div class="gauge">الفرامل<strong id="brakeRead">0%</strong></div><div class="gauge">قوة الجر<strong id="powerRead">0%</strong></div><div class="gauge">المسافة<strong id="distance">0.00</strong>كم</div></div><div class="controls"><label>متحكم قوة الجر <output id="powerOut">0%</output><input id="power" type="range" min="0" max="100" value="0"></label><label>فرامل الخدمة <output id="brakeOut">0%</output><input id="brake" type="range" min="0" max="100" value="0"></label></div><div class="actions"><button class="primary" id="start">بدء الحركة التجريبية</button><button id="pause">إيقاف مؤقت</button><button class="danger" id="reset">إعادة ضبط</button></div><div id="message" class="notice">نموذج تحكم مبسط. ارفع قوة الجر واضغط بدء الحركة.</div></div></div><p class="fine">السرعة والفرامل هنا استجابة برمجية مبسطة وليستا فيزياء جرار حقيقي. الإشارة ليست نظام حماية أو تحكم فعلي.</p></section>
+<footer>القطار الواقعي · مشروع محاكاة قيد التطوير</footer>
 </main>
 <script>
-(() => {
- const enterCab=document.getElementById('enterCab');
- enterCab.addEventListener('click',()=>{document.body.classList.add('started');setCamera('inside');});
- const power=document.getElementById('power'), brake=document.getElementById('brake');
- const speedEl=document.getElementById('speed'), distanceEl=document.getElementById('distance');
- const powerOut=document.getElementById('powerOut'), brakeOut=document.getElementById('brakeOut');
- const powerRead=document.getElementById('powerRead'), brakeRead=document.getElementById('brakeRead');
- const message=document.getElementById('message'), frontWindow=document.getElementById('frontWindow');\n const outsideView=document.getElementById('outsideView'), cabView=document.getElementById('cabView');\n const outsideBtn=document.getElementById('outsideBtn'), insideBtn=document.getElementById('insideBtn');\n function setCamera(mode){const outside=mode==='outside';outsideView.classList.toggle('show',outside);cabView.style.display=outside?'none':'block';outsideBtn.classList.toggle('active',outside);insideBtn.classList.toggle('active',!outside);}
- let speed=0,distance=0,running=false,last=0,frame=0;
- const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
- function sync(){
-   powerOut.value=power.value+'%';powerRead.textContent=power.value+'%';
-   brakeOut.value=brake.value+'%';brakeRead.textContent=brake.value+'%';
-   speedEl.textContent=speed.toFixed(1);distanceEl.textContent=distance.toFixed(2);
-   frontWindow.classList.toggle('moving',running&&speed>1);
- }
- function tick(t){
-   if(!running)return;
-   const dt=Math.min((t-last)/1000,.05);last=t;
-   const traction=Number(power.value)/100;
-   const braking=Number(brake.value)/100;
-   // Simplified arcade-like response, not real locomotive physics.
-   const acceleration=traction*0.75 - braking*1.65 - (speed>0?0.025:0);
-   speed=clamp(speed+acceleration*dt*3.6,0,120);
-   if(speed<0.08)speed=0;
-   distance+=speed*dt/3600;
-   sync();
-   if(speed===0 && braking>0.05) message.textContent='القطار متوقف بفعل الفرامل التجريبية.';
-   frame=requestAnimationFrame(tick);
- }
- power.addEventListener('input',sync);brake.addEventListener('input',sync);\n outsideBtn.addEventListener('click',()=>setCamera('outside'));\n insideBtn.addEventListener('click',()=>setCamera('inside'));
- document.getElementById('start').addEventListener('click',()=>{
-   if(!running){running=true;last=performance.now();message.className='notice';message.textContent='المحاكاة تعمل. تحكم في قوة الجر والفرامل.';frame=requestAnimationFrame(tick);}
- });
- document.getElementById('pause').addEventListener('click',()=>{
-   running=false;cancelAnimationFrame(frame);frontWindow.classList.remove('moving');message.className='notice';message.textContent='تم إيقاف المحاكاة مؤقتًا. السرعة الحالية محفوظة.';
- });
- document.getElementById('reset').addEventListener('click',()=>{
-   running=false;cancelAnimationFrame(frame);speed=0;distance=0;power.value=0;brake.value=0;
-   message.className='notice';message.textContent='تمت إعادة ضبط النموذج. القطار متوقف وجاهز لتجربة جديدة.';sync();
- });
- sync();
+(()=>{
+const screens=[...document.querySelectorAll('.screen')];
+function show(id){screens.forEach(s=>s.classList.toggle('active',s.id===id));window.scrollTo(0,0)}
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.go)));
+document.querySelectorAll('[data-home]').forEach(b=>b.addEventListener('click',()=>show('home')));
+document.querySelectorAll('[data-train]').forEach(b=>b.addEventListener('click',()=>{document.getElementById('selectedTrain').textContent=b.dataset.train;document.querySelectorAll('[data-train]').forEach(x=>x.closest('.option').classList.toggle('selected',x===b));}));
+document.getElementById('saveFuel').addEventListener('click',()=>{document.getElementById('fuelMessage').textContent='تم حفظ القيم داخل هذه الجلسة التجريبية فقط: '+document.getElementById('fuelAmount').value+' لتر وقود، وزيت '+document.getElementById('oilAmount').value+'%.'});
+const power=document.getElementById('power'),brake=document.getElementById('brake'),speedEl=document.getElementById('speed'),distanceEl=document.getElementById('distance'),front=document.getElementById('frontWindow'),message=document.getElementById('message');
+let speed=0,distance=0,running=false,last=0,frame=0;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function sync(){document.getElementById('powerOut').value=power.value+'%';document.getElementById('powerRead').textContent=power.value+'%';document.getElementById('brakeOut').value=brake.value+'%';document.getElementById('brakeRead').textContent=brake.value+'%';speedEl.textContent=speed.toFixed(1);distanceEl.textContent=distance.toFixed(2);document.getElementById('profileDistance').textContent=distance.toFixed(2);front.classList.toggle('moving',running&&speed>1)}
+function tick(t){if(!running)return;const dt=Math.min((t-last)/1000,.05);last=t;const traction=Number(power.value)/100,braking=Number(brake.value)/100;const acceleration=traction*.75-braking*1.65-(speed>0?.025:0);speed=clamp(speed+acceleration*dt*3.6,0,120);if(speed<.08)speed=0;distance+=speed*dt/3600;sync();frame=requestAnimationFrame(tick)}
+power.addEventListener('input',sync);brake.addEventListener('input',sync);
+document.getElementById('start').addEventListener('click',()=>{if(!running){running=true;last=performance.now();message.textContent='المحاكاة التجريبية تعمل.';frame=requestAnimationFrame(tick)}});
+document.getElementById('pause').addEventListener('click',()=>{running=false;cancelAnimationFrame(frame);sync();message.textContent='تم الإيقاف المؤقت.'});
+document.getElementById('reset').addEventListener('click',()=>{running=false;cancelAnimationFrame(frame);speed=0;distance=0;power.value=0;brake.value=0;message.textContent='تمت إعادة ضبط الرحلة التجريبية.';sync()});
+document.getElementById('insideBtn').addEventListener('click',()=>{front.style.display='block';document.getElementById('insideBtn').classList.add('active');document.getElementById('outsideBtn').classList.remove('active')});
+document.getElementById('outsideBtn').addEventListener('click',()=>{front.style.display='block';document.getElementById('outsideBtn').classList.add('active');document.getElementById('insideBtn').classList.remove('active');message.textContent='المنظور الخارجي التفصيلي سيضاف في مرحلة بناء البيئة ثلاثية الأبعاد.'});
+sync();
 })();
-</script>
-</body>
-</html>
+</script></body></html>
