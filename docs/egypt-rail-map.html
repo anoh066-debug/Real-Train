@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>خريطة شبكة السكك الحديدية المصرية | Real Train</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101a22;color:#f3eee2;font-family:Tahoma,Arial,sans-serif}
+header{padding:12px 14px;background:#182833;border-bottom:1px solid #8e7951}h1{font-size:20px;margin:0 0 6px;color:#f0cf91}p{margin:5px 0;font-size:12px;line-height:1.7;color:#c5d0d4}
+#map{height:66vh;min-height:420px;background:#d9e0d7}
+.toolbar{display:flex;gap:7px;flex-wrap:wrap;padding:10px}
+button{background:#293f4b;color:white;border:1px solid #a68c5a;border-radius:8px;padding:10px 13px;font-weight:bold}
+#status{padding:8px 12px;color:#f1d59e;font-size:13px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;padding:0 12px 10px;font-size:12px;color:#d5dfe1}
+.swatch{display:inline-block;width:20px;height:4px;vertical-align:middle;margin-left:5px}
+footer{padding:12px;color:#aebbc0;font-size:11px;line-height:1.8}
+.leaflet-popup-content{font-family:Tahoma,Arial,sans-serif;line-height:1.7}
+</style></head>
+<body>
+<header><h1>شبكة السكك الحديدية المصرية</h1><p>خريطة تفاعلية داخل لعبة Real Train — خطوط ومحطات OpenStreetMap. البيانات الجغرافية لا تثبت وحدها أن الخط يعمل حالياً أو أن عليه قطارات ركاب.</p></header>
+<div class="toolbar"><button id="load">تحميل خطوط ومحطات مصر</button><button id="zoom">عرض مصر بالكامل</button></div>
+<div id="status" role="status">اضغط «تحميل خطوط ومحطات مصر» لجلب البيانات الجغرافية.</div>
+<div class="legend">
+<span><i class="swatch" style="background:#b33b32"></i>سكة حديد</span>
+<span><i class="swatch" style="background:#d28a25"></i>خفيف / ترام / مترو</span>
+<span><i class="swatch" style="background:#777"></i>متوقف / مهجور</span>
+<span><i class="swatch" style="background:#268b65"></i>تحت الإنشاء</span>
+</div>
+<div id="map"></div>
+<footer>المصدر: © OpenStreetMap contributors، تُحمّل البيانات عبر Overpass API. بيانات OSM مفتوحة وفق ODbL 1.0 وتتطلب الإسناد ومراعاة شروط الترخيص. تحديث البيانات يتبع قاعدة OSM وقت التحميل. قد تكون بعض الخطوط أو المحطات ناقصة أو غير محدثة؛ لا تستخدم هذه الخريطة لإثبات حالة التشغيل أو لتحديد مسار قطار حقيقي.</footer>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const map=L.map('map').setView([26.8,30.8],6);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap contributors'}).addTo(map);
+const layers=L.featureGroup().addTo(map);
+const status=document.getElementById('status');
+const bbox='22,24.5,31.8,36.9';
+const query='[out:json][timeout:180];(way["railway"~"^(rail|narrow_gauge|light_rail|tram|subway|construction|disused|abandoned|preserved|monorail)$"]('+bbox+');node["railway"~"^(station|halt|tram_stop|stop|yard|depot)$"]('+bbox+'););out geom;';
+function style(tags){const r=tags.railway||'';if(r==='construction'||tags.construction)return{color:'#268b65',weight:3,dashArray:'7 5'};if(r==='disused'||r==='abandoned'||r==='razed')return{color:'#777',weight:2,dashArray:'5 5'};if(['light_rail','tram','subway','monorail'].includes(r))return{color:'#d28a25',weight:3};return{color:'#b33b32',weight:3};}
+function stationName(t){return t.name||t['name:ar']||t['name:en']||'محطة / منشأة غير مسماة';}
+async function load(){document.getElementById('load').disabled=true;status.textContent='جارٍ طلب بيانات السكك من خوادم OpenStreetMap… قد يستغرق التحميل بعض الوقت.';layers.clearLayers();try{
+const endpoints=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
+let data=null,lastError=null;
+for(const endpoint of endpoints){try{const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:'data='+encodeURIComponent(query)});if(!response.ok)throw new Error('HTTP '+response.status);data=await response.json();break;}catch(e){lastError=e;}}
+if(!data)throw lastError||new Error('تعذر الاتصال بخدمة البيانات');
+let lineCount=0,nodeCount=0;
+for(const el of data.elements||[]){const t=el.tags||{};
+if(el.type==='way'&&el.geometry){const coords=el.geometry.map(p=>[p.lat,p.lon]);const layer=L.polyline(coords,style(t)).bindPopup('<b>'+stationName(t)+'</b><br>نوع العنصر: خط سكك<br>railway='+ (t.railway||'غير محدد')+'<br>usage='+(t.usage||'غير مسجل')+'<br>service='+(t.service||'غير مسجل')+'<br>electrified='+(t.electrified||'غير مسجل'));layers.addLayer(layer);lineCount++;}
+else if(el.type==='node'&&el.lat&&el.lon){const marker=L.circleMarker([el.lat,el.lon],{radius:5,color:'#172a35',weight:1,fillColor:'#f0cf91',fillOpacity:.95}).bindPopup('<b>'+stationName(t)+'</b><br>تصنيف OSM: '+(t.railway||'غير محدد')+'<br>المشغل: '+(t.operator||'غير مسجل'));layers.addLayer(marker);nodeCount++;}}
+if(layers.getLayers().length)map.fitBounds(layers.getBounds(),{padding:[15,15]});
+status.textContent='تم تحميل '+lineCount+' مقطع خط و'+nodeCount+' نقطة محطة / منشأة من بيانات OSM. هذه أعداد العناصر المعادة في هذا الطلب وليست إحصاءً رسمياً للشبكة.';
+}catch(e){status.textContent='لم يكتمل التحميل: '+(e&&e.message?e.message:'خطأ اتصال')+'. جرّب مرة أخرى؛ قد تكون خدمة Overpass مزدحمة.';}finally{document.getElementById('load').disabled=false;}}
+document.getElementById('load').addEventListener('click',load);
+document.getElementById('zoom').addEventListener('click',()=>map.fitBounds([[22,24.5],[31.8,36.9]]));
+</script></body></html>
