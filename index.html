@@ -19,7 +19,23 @@
 <button class="tile" data-go="settings"><b>⚙️</b>الإعدادات<small>الصوت والتحكم</small></button>
 <button class="tile" data-go="about"><b>ℹ️</b>عن اللعبة<small>خطة التطوير</small></button>
 </div><p class="fine">هذه نسخة واجهة تفاعلية أولية. الرسوم الحالية تخطيطية وليست صورًا حقيقية أو عالمًا ثلاثي الأبعاد. سيتم تطوير المحاكاة الفيزيائية والبيئة ثلاثية الأبعاد في مرحلة محرك الألعاب.</p></div></section>
-<section id="map" class="screen"><div class="pagehead"><button data-home>رجوع</button><h2>خريطة الخط التجريبي</h2></div><div class="panel"><h3>مسار تدريبي افتراضي</h3><p class="muted">المسار التالي للتجربة فقط، وليس خريطة تشغيل أو جدولًا رسميًا لسكك حديد مصر.</p><div class="route"><div class="station">القاهرة</div><div class="line"></div><div class="station">بنها</div><div class="line"></div><div class="station">طنطا</div><div class="line"></div><div class="station">دمنهور</div><div class="line"></div><div class="station">الإسكندرية</div></div><div class="muted">حالة المسار: تدريب تجريبي · الإشارات والسرعات غير مرتبطة ببيانات تشغيل حقيقية.</div></div></section>
+<section id="map" class="screen">
+<div class="pagehead"><button data-home>رجوع</button><h2>خريطة شبكة السكك الحديدية المصرية</h2></div>
+<div class="panel">
+<h3>الخريطة المرجعية المصرية</h3>
+<p class="muted">خريطة Rail Report التفاعلية — تعرض خطوط الركاب والقطار الخفيف والخطوط الأخرى والمتوقفة وتحت الإنشاء وفق البيانات المتاحة. اضغط على الخط أو المحطة داخل الخريطة لمعرفة مصدرها عند توفره.</p>
+<div style="width:100%;height:min(72vh,760px);min-height:480px;border:1px solid #657985;border-radius:12px;overflow:hidden;background:#0b141b">
+<iframe title="خريطة السكك الحديدية المصرية من Rail Report" src="https://www.railreport.org/map/Egypt" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" style="width:100%;height:100%;border:0;background:#fff"></iframe>
+</div>
+<div class="actions"><a href="https://www.railreport.org/map/Egypt" target="_blank" rel="noopener noreferrer" style="flex:1;text-align:center;border:1px solid #9d8354;background:linear-gradient(135deg,#263b49,#182631);color:#fff;padding:12px 16px;border-radius:10px;font-weight:bold;text-decoration:none">فتح الخريطة في صفحة مستقلة</a></div>
+</div>
+<div class="panel">
+<h3>مهم قبل استخدامها في الرحلات</h3>
+<p class="muted">هذه خريطة مرجعية خارجية وليست بعدُ قاعدة بيانات محلية داخل اللعبة. تصنيف الخطوط يعتمد على بيانات OpenStreetMap وOpenRailwayMap ومصادر المحطات؛ لذلك لا نعتبر كل خط غير مصنف خط بضائع مؤكداً، ولا نعتبر كل محطة نقطة توقف تشغيلية مؤكدة.</p>
+<p class="muted">مصدر إضافي لبيانات خطوط السكك: Humanitarian OpenStreetMap Team (HOT) عبر Humanitarian Data Exchange — ترخيص ODbL. سنستورد البيانات الجغرافية إلى ملفات اللعبة في مرحلة تالية مع حفظ الإسناد والترخيص وتاريخ الاستخراج.</p>
+<p class="muted">الإسناد: © OpenStreetMap contributors · بيانات مرجعية من Rail Report وHOT/HDX. بيانات OpenStreetMap مرخصة وفق ODbL.</p>
+</div>
+</section>
 <section id="trains" class="screen"><div class="pagehead"><button data-home>رجوع</button><h2>اختيار الجرار</h2></div><div class="grid2"><div class="option selected"><h3>Class 66</h3><p>اختيار أولي لمشروع الجرار. سنضيف النموذج والأبعاد والأصوات بعد اعتماد المراجع المناسبة.</p><button class="primary" data-train="Class 66">اختيار هذا الجرار</button></div><div class="option"><h3>GE ديزل مصري</h3><p>إضافة مستهدفة لاحقًا بعد تحديد الطراز المصري المرجعي الصحيح.</p><button data-train="GE ديزل">اختيار هذا الجرار</button></div></div><div class="panel"><h3>الجرار المختار</h3><p id="selectedTrain">Class 66</p></div></section>
 <section id="missions" class="screen"><div class="pagehead"><button data-home>رجوع</button><h2>المهام والرحلات</h2></div><div class="option"><h3>مهمة تدريب السائق</h3><p>تحرك من نقطة البداية، راقب لوحة العدادات، وتدرّب على التحكم. لا توجد حاليًا إشارات تشغيل فعلية أو تقييم سلامة حقيقي.</p><button class="primary" data-go="cab">بدء المهمة التجريبية</button></div><div class="option"><h3>رحلة ركاب — قيد التطوير</h3><p>ستضاف محطات التوقف وفتح الأبواب ومدة الوقوف وركاب الرحلة في مراحل لاحقة.</p></div><div class="option"><h3>قطار بضائع — قيد التطوير</h3><p>ستضاف العربات والحمولة والاقتران والمناورات لاحقًا.</p></div></section>
 <section id="workshop" class="screen"><div class="pagehead"><button data-home>رجوع</button><h2>الورشة والفحص</h2></div><div class="panel"><h3>قائمة فحص ما قبل الرحلة</h3><div class="checklist"><label class="check"><input type="checkbox"> فحص بصري خارجي للجرار</label><label class="check"><input type="checkbox"> فحص العجلات ومجموعة الحركة</label><label class="check"><input type="checkbox"> فحص خراطيم وتوصيلات الهواء</label><label class="check"><input type="checkbox"> فحص الأنوار وأجهزة التنبيه</label><label class="check"><input type="checkbox"> مراجعة لوحة العدادات</label></div><p class="muted">قائمة تعليمية داخل اللعبة فقط، وليست إجراء صيانة معتمدًا لقطار حقيقي.</p></div></section>
