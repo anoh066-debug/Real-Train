@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101820"><title>محاكي القطار المصري | Real Train</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#17232a;color:#fff;font-family:Tahoma,Arial,sans-serif}#view{position:fixed;inset:0}canvas{display:block}
+.hud{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:10px;pointer-events:none}.top,.bottom{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.panel{background:#101820df;border:1px solid #b99a61;border-radius:12px;padding:9px 12px;backdrop-filter:blur(5px)}h1{font-size:16px;margin:0 0 4px;color:#f4d59b}.small{font-size:10px;color:#c8d0d3}.stats{display:flex;gap:12px}.stat{text-align:center;min-width:54px}.stat b{display:block;font-size:21px;color:#f2d08c}.stat small{font-size:10px;color:#ccd4d6}.bottom{align-items:end;pointer-events:auto}.controls{width:min(440px,100%);background:#101820e8;border:1px solid #64747c;border-radius:13px;padding:10px}.controls label{display:flex;justify-content:space-between;font-size:12px;margin:4px 0}input{width:100%;accent-color:#d9ad62}button{border:1px solid #b99a61;border-radius:10px;padding:11px 12px;background:#263b46;color:white;font-weight:bold}button.primary{background:#c69a52;color:#17232a}.buttons{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.hint{font-size:11px;line-height:1.5;color:#ead9b7;margin-top:6px}@media(max-width:520px){.hud{padding:7px}.panel{padding:7px}.top{align-items:flex-start}.stats{gap:4px}.stat{min-width:43px}.stat b{font-size:18px}.bottom{flex-direction:column-reverse}.controls{width:100%;padding:7px}.buttons{width:100%;justify-content:stretch}.buttons button{flex:1;padding:9px 5px}.small{display:none}}
+</style></head><body><div id="view"></div>
+<div class="hud">
+ <div class="top">
+  <div class="panel"><h1>محاكي القطار المصري</h1><div class="small">جرار ديزل + 5 عربات ركاب متصلة</div></div>
+  <div class="panel stats"><div class="stat"><b id="speed">0</b><small>كم/س</small></div><div class="stat"><b id="powerText">0%</b><small>قوة الجر</small></div><div class="stat"><b id="brakeText">0%</b><small>الفرامل</small></div></div>
+ </div>
+ <div class="bottom">
+  <div class="controls">
+   <label>قوة الجر <output id="pout">0%</output></label><input id="power" type="range" min="0" max="100" value="0">
+   <label>فرامل القطار <output id="bout">0%</output></label><input id="brake" type="range" min="0" max="100" value="0">
+   <div class="hint" id="status">ارفع قوة الجر ثم اضغط تشغيل. ستتحرك القاطرة والعربات المتصلة معًا.</div>
+  </div>
+  <div class="buttons"><button class="primary" id="run">تشغيل</button><button id="viewBtn">تغيير الكاميرا</button><button id="horn">الزمور</button><button id="reset">إعادة</button></div>
+ </div>
+</div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const root=document.querySelector('#view'),scene=new THREE.Scene();scene.background=new THREE.Color(0x9bb7c7);scene.fog=new THREE.Fog(0x9bb7c7,95,420);
+const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,1000);camera.position.set(15,10,23);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.outputColorSpace=THREE.SRGBColorSpace;root.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xe6f3ff,0x62513c,2.1));const sun=new THREE.DirectionalLight(0xffedcf,2.3);sun.position.set(-35,65,30);sun.castShadow=true;scene.add(sun);
+const material=(c,r=.75,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const blue=material(0x174d78,.48),blueLight=material(0x2b6c98,.45),cream=material(0xe5dfc8,.7),roof=material(0x34434b,.7),black=material(0x171c20,.5),metal=material(0x879196,.32,.8),glass=new THREE.MeshStandardMaterial({color:0x9bc5d8,roughness:.2,metalness:.2});
+function cube(parent,w,h,d,x,y,z,mat){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function cyl(parent,r,len,x,y,z,mat,rotZ=0){const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,20),mat);o.rotation.z=rotZ;o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o}
+const ground=cube(scene,800,.5,800,0,-.6,-180,material(0x87916f));
+const track=cube(scene,5,.12,650,0,-.25,-230,material(0x68645d));
+for(const x of [-.95,.95])cube(scene,.15,.18,650,x,-.1,-230,metal);
+const ties=[];for(let i=0;i<145;i++)ties.push(cube(scene,2.8,.16,.38,0,-.19,-i*4,material(0x4d4034)));
+const scenery=[];
+for(let i=0;i<65;i++){let side=i%2?1:-1,z=-25-Math.floor(i/2)*19;let g=new THREE.Group();g.position.set(side*(12+Math.random()*18),0,z);let h=3+Math.random()*9;cube(g,5+Math.random()*5,h,6,0,h/2,0,material([0xb5a58c,0x9b9a86,0xc1b39b,0x858f8d][i%4]));for(let y=1.2;y<h-1;y+=2)for(let x=-1.5;x<=1.6;x+=3)cube(g,.65,.9,.04,x,y,3.03,glass);scene.add(g);scenery.push(g)}
+const poles=[];for(let i=0;i<45;i++){let g=new THREE.Group();g.position.set(i%2?5:-5,0,-20-i*14);cyl(g,.12,6,0,3,0,metal);cube(g,2,.13,.13,0,5.9,0,metal);scene.add(g);poles.push(g)}
+// Train is built facing the negative Z direction. Each coach is a separate connected vehicle.
+const train=new THREE.Group();scene.add(train);
+const wheels=[];
+function addWheelPair(parent,z){for(const x of [-1.13,1.13]){const w=cyl(parent,.48,.18,x,.58,z,black,Math.PI/2);wheels.push(w);cyl(parent,.22,.19,x*1.01,.58,z,metal,Math.PI/2)}}
+function makeLocomotive(){const g=new THREE.Group();cube(g,3.1,.75,9,0,1.55,0,blue);cube(g,3.05,.28,8.9,0,2.05,0,cream);cube(g,3.0,.55,8.6,0,2.42,0,blue);cube(g,2.7,.24,8.2,0,2.82,0,roof);
+ // raised cab at front end
+ cube(g,2.85,1.65,2.7,0,3.55,-2.65,blue);cube(g,2.55,.9,.08,0,3.72,-4.02,glass);cube(g,.12,.95,.1,-1.35,3.72,-4.02,cream);cube(g,.12,.95,.1,1.35,3.72,-4.02,cream);
+ // front face and twin lamps
+ cube(g,2.8,.55,.18,0,1.65,-4.58,cream);for(const x of [-.92,.92]){cyl(g,.18,.12,x,2.05,-4.7,cream);cyl(g,.09,.05,x,2.05,-4.79,material(0xffe7a2,.25))}
+ // side vents and yellow safety stripe
+ for(const side of [-1,1]){cube(g,.035,.42,3.2,side*1.57,2.3,.2,cream);for(let i=0;i<8;i++)cube(g,.035,.055,.12,side*1.59,2.48,-1.2+i*.38,metal)}
+ for(const z of [-3.1,2.8])addWheelPair(g,z);
+ cube(g,1.4,.28,.5,0,.65,-4.65,black);return g}
+const loco=makeLocomotive();train.add(loco);
+const coaches=[];
+for(let n=0;n<5;n++){const c=new THREE.Group(),z=6+n*9.6;cube(c,2.85,2.35,8.8,0,2.05,0,blue);cube(c,2.9,.22,8.9,0,3.34,0,roof);cube(c,2.88,.28,8.75,0,.82,0,cream);
+ for(const side of [-1,1]){cube(c,.05,.12,8.1,side*1.44,1.03,0,cream);for(let j=0;j<7;j++){cube(c,.045,.86,.78,side*1.46,2.38,-3.35+j*1.12,glass);cube(c,.06,.08,.84,side*1.49,2.38,-3.35+j*1.12,cream)}}
+ cube(c,2.1,.75,.07,0,2.4,-4.43,blueLight);cube(c,2.1,.75,.07,0,2.4,4.43,blueLight);
+ for(const zz of [-3.0,3.0])addWheelPair(c,zz);
+ c.position.z=z;train.add(c);coaches.push(c);
+}
+function coupler(z){cyl(train,.11,.8,0,.78,z,metal);cube(train,.34,.14,.8,0,.78,z,black)}
+for(let i=0;i<5;i++)coupler(4.7+i*9.6);
+train.position.set(0,0,0);
+let speed=0,travel=0,running=false,viewMode=0,last=performance.now();
+const power=document.querySelector('#power'),brake=document.querySelector('#brake'),status=document.querySelector('#status');
+function hud(){document.querySelector('#speed').textContent=Math.round(speed);document.querySelector('#powerText').textContent=power.value+'%';document.querySelector('#brakeText').textContent=brake.value+'%';document.querySelector('#pout').value=power.value+'%';document.querySelector('#bout').value=brake.value+'%'}
+power.oninput=brake.oninput=hud;
+document.querySelector('#run').onclick=()=>{running=!running;if(running&&+power.value===0)power.value=35;document.querySelector('#run').textContent=running?'إيقاف':'تشغيل';status.textContent=running?'القطار يتحرك — الجرار والعربات متصلة.':'تم إيقاف الحركة.';last=performance.now();hud()};
+document.querySelector('#reset').onclick=()=>{speed=0;travel=0;running=false;train.position.z=0;power.value=0;brake.value=0;document.querySelector('#run').textContent='تشغيل';status.textContent='عاد القطار إلى نقطة البداية.';hud()};
+document.querySelector('#viewBtn').onclick=()=>{viewMode=(viewMode+1)%3;status.textContent=['كاميرا جانبية','كاميرا خلفية','منظور السائق التجريبي'][viewMode]};
+document.querySelector('#horn').onclick=()=>{try{const a=new AudioContext(),o=a.createOscillator(),v=a.createGain();o.type='sawtooth';o.frequency.value=190;v.gain.value=.09;o.connect(v).connect(a.destination);o.start();o.stop(a.currentTime+.75)}catch(e){status.textContent='الصوت غير متاح'}};
+function animate(t){requestAnimationFrame(animate);const dt=Math.min((t-last)/1000,.05);last=t;
+ if(running){let p=+power.value/100,b=+brake.value/100;speed=THREE.MathUtils.clamp(speed+(p*1.15-b*2.4-.025)*dt*3.6,0,120);if(speed<.08)speed=0;const move=speed*dt/3.6;travel+=move;train.position.z+=move;for(const w of wheels)w.rotation.x-=move/.48;
+ const shift=travel%4;ties.forEach((o,i)=>o.position.z=-i*4+shift);poles.forEach((o,i)=>o.position.z=-20-i*14+travel%630);scenery.forEach((o,i)=>o.position.z=-25-Math.floor(i/2)*19+travel%630);
+ status.textContent=speed===0?'القطار متوقف. زوّد الجر.':'القطار يتحرك — المسافة '+(travel/1000).toFixed(2)+' كم';
+ }
+ const target=new THREE.Vector3(0,1.8,train.position.z-4);
+ if(viewMode===0){camera.position.set(13,7,train.position.z+12);camera.lookAt(0,1.5,train.position.z-7)}
+ else if(viewMode===1){camera.position.set(0,6,train.position.z+30);camera.lookAt(0,1.5,train.position.z-15)}
+ else {camera.position.set(0,4.2,train.position.z+1.4);camera.lookAt(0,3.2,train.position.z-25)}
+ hud();renderer.render(scene,camera)
+}
+requestAnimationFrame(animate);addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7))});hud();
+</script></body></html>
