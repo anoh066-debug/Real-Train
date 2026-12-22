@@ -5,15 +5,16 @@
 <meta name="theme-color" content="#101820"><title>محاكي القطار المصري | Real Train</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#17232a;color:#fff;font-family:Tahoma,Arial,sans-serif}#view{position:fixed;inset:0}canvas{display:block}
-.hud{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:10px;pointer-events:none}.top,.bottom{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.panel{background:#101820df;border:1px solid #b99a61;border-radius:12px;padding:9px 12px;backdrop-filter:blur(5px)}h1{font-size:16px;margin:0 0 4px;color:#f4d59b}.small{font-size:10px;color:#c8d0d3}.stats{display:flex;gap:12px}.stat{text-align:center;min-width:54px}.stat b{display:block;font-size:21px;color:#f2d08c}.stat small{font-size:10px;color:#ccd4d6}.bottom{align-items:end;pointer-events:auto}.controls{width:min(440px,100%);background:#101820e8;border:1px solid #64747c;border-radius:13px;padding:10px}.controls label{display:flex;justify-content:space-between;font-size:12px;margin:4px 0}input{width:100%;accent-color:#d9ad62}button{border:1px solid #b99a61;border-radius:10px;padding:11px 12px;background:#263b46;color:white;font-weight:bold}button.primary{background:#c69a52;color:#17232a}.buttons{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.hint{font-size:11px;line-height:1.5;color:#ead9b7;margin-top:6px}@media(max-width:520px){.hud{padding:7px}.panel{padding:7px}.top{align-items:flex-start}.stats{gap:4px}.stat{min-width:43px}.stat b{font-size:18px}.bottom{flex-direction:column-reverse}.controls{width:100%;padding:7px}.buttons{width:100%;justify-content:stretch}.buttons button{flex:1;padding:9px 5px}.small{display:none}}
+.hud{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:10px;pointer-events:none}.top,.bottom{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.panel{background:#101820df;border:1px solid #b99a61;border-radius:12px;padding:9px 12px;backdrop-filter:blur(5px)}h1{font-size:16px;margin:0 0 4px;color:#f4d59b}.small{font-size:10px;color:#c8d0d3}.stats{display:flex;gap:12px}.stat{text-align:center;min-width:54px}.stat b{display:block;font-size:21px;color:#f2d08c}.stat small{font-size:10px;color:#ccd4d6}.bottom{align-items:end;pointer-events:auto}.controls{width:min(440px,100%);background:#101820e8;border:1px solid #64747c;border-radius:13px;padding:10px}.fleet{display:flex;gap:6px;align-items:center;margin-bottom:8px}.fleet label{font-size:11px;color:#ead9b7;white-space:nowrap}.fleet select{min-width:0;flex:1;background:#172630;color:#fff;border:1px solid #b99a61;border-radius:8px;padding:8px;font:inherit}.controls label{display:flex;justify-content:space-between;font-size:12px;margin:4px 0}input{width:100%;accent-color:#d9ad62}button{border:1px solid #b99a61;border-radius:10px;padding:11px 12px;background:#263b46;color:white;font-weight:bold}button.primary{background:#c69a52;color:#17232a}.buttons{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.hint{font-size:11px;line-height:1.5;color:#ead9b7;margin-top:6px}@media(max-width:520px){.hud{padding:7px}.panel{padding:7px}.top{align-items:flex-start}.stats{gap:4px}.stat{min-width:43px}.stat b{font-size:18px}.bottom{flex-direction:column-reverse}.controls{width:100%;padding:7px}.buttons{width:100%;justify-content:stretch}.buttons button{flex:1;padding:9px 5px}.small{display:none}}
 </style></head><body><div id="view"></div>
 <div class="hud">
  <div class="top">
-  <div class="panel"><h1>محاكي القطار المصري</h1><div class="small">جرار ديزل + 5 عربات ركاب متصلة</div></div>
+  <div class="panel"><h1>محاكي القطار المصري</h1><div class="small">اختَر بين 6 طرازات قاطرات + 5 عربات ركاب متصلة</div></div>
   <div class="panel stats"><div class="stat"><b id="speed">0</b><small>كم/س</small></div><div class="stat"><b id="powerText">0%</b><small>قوة الجر</small></div><div class="stat"><b id="brakeText">0%</b><small>الفرامل</small></div></div>
  </div>
  <div class="bottom">
   <div class="controls">
+   <div class="fleet"><label for="locoType">اختيار القاطرة المصرية</label><select id="locoType"><option value="classic66">Classic 66</option><option value="henschel">هينشل Henschel</option><option value="general">جنرال General</option><option value="khanafes">الخنافس</option><option value="canadian">الكندية</option><option value="es30aci">ES30ACi</option></select></div>
    <label>قوة الجر <output id="pout">0%</output></label><input id="power" type="range" min="0" max="100" value="0">
    <label>فرامل القطار <output id="bout">0%</output></label><input id="brake" type="range" min="0" max="100" value="0">
    <div class="hint" id="status">ارفع قوة الجر ثم اضغط تشغيل. ستتحرك القاطرة والعربات المتصلة معًا.</div>
@@ -42,16 +43,64 @@ const poles=[];for(let i=0;i<45;i++){let g=new THREE.Group();g.position.set(i%2?
 const train=new THREE.Group();scene.add(train);
 const wheels=[];
 function addWheelPair(parent,z){for(const x of [-1.13,1.13]){const w=cyl(parent,.48,.18,x,.58,z,black,Math.PI/2);wheels.push(w);cyl(parent,.22,.19,x*1.01,.58,z,metal,Math.PI/2)}}
-function makeLocomotive(){const g=new THREE.Group();cube(g,3.1,.75,9,0,1.55,0,blue);cube(g,3.05,.28,8.9,0,2.05,0,cream);cube(g,3.0,.55,8.6,0,2.42,0,blue);cube(g,2.7,.24,8.2,0,2.82,0,roof);
- // raised cab at front end
- cube(g,2.85,1.65,2.7,0,3.55,-2.65,blue);cube(g,2.55,.9,.08,0,3.72,-4.02,glass);cube(g,.12,.95,.1,-1.35,3.72,-4.02,cream);cube(g,.12,.95,.1,1.35,3.72,-4.02,cream);
- // front face and twin lamps
- cube(g,2.8,.55,.18,0,1.65,-4.58,cream);for(const x of [-.92,.92]){cyl(g,.18,.12,x,2.05,-4.7,cream);cyl(g,.09,.05,x,2.05,-4.79,material(0xffe7a2,.25))}
- // side vents and yellow safety stripe
- for(const side of [-1,1]){cube(g,.035,.42,3.2,side*1.57,2.3,.2,cream);for(let i=0;i<8;i++)cube(g,.035,.055,.12,side*1.59,2.48,-1.2+i*.38,metal)}
- for(const z of [-3.1,2.8])addWheelPair(g,z);
- cube(g,1.4,.28,.5,0,.65,-4.65,black);return g}
-const loco=makeLocomotive();train.add(loco);
+function makeLocomotive(type='classic66'){
+ const g=new THREE.Group();
+ const specs={
+  classic66:{name:'Classic 66',main:0x174d78,trim:0xe5dfc8,roof:0x34434b,length:9.2,cab:2.65,hood:2.8,windows:2},
+  henschel:{name:'Henschel',main:0x245b48,trim:0xe4d6b4,roof:0x293b35,length:8.4,cab:2.45,hood:2.45,windows:3},
+  general:{name:'General',main:0x173f5d,trim:0xe8dfc8,roof:0x303b43,length:9.4,cab:2.7,hood:2.9,windows:2},
+  khanafes:{name:'الخنافس',main:0x9b3d2e,trim:0xe8d6b5,roof:0x39383a,length:8.1,cab:2.25,hood:2.4,windows:2},
+  canadian:{name:'الكندية',main:0x9a4b2c,trim:0xe6d7b8,roof:0x373d42,length:9.0,cab:2.55,hood:2.7,windows:3},
+  es30aci:{name:'ES30ACi',main:0x173e55,trim:0xd8d1b9,roof:0x182027,length:8.8,cab:2.8,hood:2.9,windows:2}
+ };
+ const s=specs[type]||specs.classic66,body=material(s.main,.48,.25),stripe=material(s.trim,.5,.12),top=material(s.roof,.65,.25);
+ const L=s.length;
+ // إطار سفلي وغطاء المحرك الطويل
+ cube(g,3.05,.72,L,0,1.5,0,body);
+ cube(g,3.02,.2,L-.12,0,1.98,0,stripe);
+ cube(g,2.94,.55,L-.4,0,2.34,0,body);
+ cube(g,2.9,.22,L-.5,0,2.72,0,top);
+ // كابينة مرتفعة عند مقدمة القاطرة مع زجاج أمامي وجانبي
+ const cabZ=-L*.29;
+ cube(g,2.82,1.55,2.45,0,3.42,cabZ,body);
+ cube(g,2.55,.9,.07,0,3.55,cabZ-1.25,glass);
+ for(const side of [-1,1]){
+  cube(g,.07,.82,1.65,side*1.42,3.48,cabZ,glass);
+  cube(g,.045,.38,L*.55,side*1.54,2.35,0,stripe);
+  // فتحات تهوية معدنية متكررة
+  for(let i=0;i<9;i++)cube(g,.045,.055,.15,side*1.56,2.5,-L*.34+i*L*.075,metal);
+  // درابزينات جانبية ودرجات الصعود
+  for(let z=-L*.43;z<L*.42;z+=.42)cube(g,.045,.42,.045,side*1.56,1.55,z,stripe);
+  for(let k=0;k<3;k++)cube(g,.5,.09,.28,side*1.3,.55,-L*.38+k*.17,metal);
+ }
+ // مصابيح أمامية، أرقام، كشافات سفلية ومصدات
+ for(const x of [-.95,.95]){
+  cyl(g,.17,.12,x,2.02,-L/2-.08,stripe);
+  cyl(g,.085,.05,x,2.02,-L/2-.16,material(0xffe6a1,.2));
+  cyl(g,.12,.08,x,1.05,-L/2-.08,metal);
+ }
+ cube(g,2.55,.42,.18,0,1.45,-L/2-.08,stripe);
+ cube(g,1.1,.25,.35,0,.62,-L/2-.22,black);
+ // تجهيزات السقف: مراوح وعادم وبوق
+ for(let i=0;i<3;i++){const fan=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.12,24),metal);fan.position.set(0,2.91,-.8+i*.72);g.add(fan)}
+ for(const x of [-.62,.62]){const stack=new THREE.Mesh(new THREE.CylinderGeometry(.13,.17,.32,16),black);stack.position.set(x,3.0,.15);g.add(stack)}
+ // خزان الوقود ومعدات أسفل الهيكل
+ cube(g,1.8,.42,3.2,0,.55,.15,metal);
+ for(const z of [-L*.3,0,L*.3]){
+  cube(g,2.4,.42,.9,0,.8,z,black);
+  for(const x of [-1.28,1.28]){
+   const w=cyl(g,.49,.2,x,.58,z,black,Math.PI/2);wheels.push(w);
+   cyl(g,.2,.18,x*1.01,.58,z,metal,Math.PI/2);
+  }
+ }
+ // اختلافات شكل المقدمة حسب الطراز
+ if(type==='henschel'){cube(g,2.75,.65,.5,0,2.95,-L*.47,body)}
+ if(type==='khanafes'){cube(g,2.65,.38,.5,0,2.0,-L*.49,stripe)}
+ if(type==='canadian'){cube(g,2.7,.55,.7,0,2.55,-L*.46,body)}
+ return g
+}
+let loco=makeLocomotive(document.querySelector('#locoType').value);train.add(loco);
+document.querySelector('#locoType').addEventListener('change',e=>{train.remove(loco);wheels.length=0;loco=makeLocomotive(e.target.value);train.add(loco);status.textContent='تم تغيير القاطرة إلى '+e.target.selectedOptions[0].text+' — نموذج ثلاثي الأبعاد أولي.';});
 const coaches=[];
 for(let n=0;n<5;n++){const c=new THREE.Group(),z=6+n*9.6;cube(c,2.85,2.35,8.8,0,2.05,0,blue);cube(c,2.9,.22,8.9,0,3.34,0,roof);cube(c,2.88,.28,8.75,0,.82,0,cream);
  for(const side of [-1,1]){cube(c,.05,.12,8.1,side*1.44,1.03,0,cream);for(let j=0;j<7;j++){cube(c,.045,.86,.78,side*1.46,2.38,-3.35+j*1.12,glass);cube(c,.06,.08,.84,side*1.49,2.38,-3.35+j*1.12,cream)}}
@@ -66,7 +115,7 @@ let speed=0,travel=0,running=false,viewMode=2,last=performance.now();
 const power=document.querySelector('#power'),brake=document.querySelector('#brake'),status=document.querySelector('#status');
 function hud(){document.querySelector('#speed').textContent=Math.round(speed);document.querySelector('#powerText').textContent=power.value+'%';document.querySelector('#brakeText').textContent=brake.value+'%';document.querySelector('#pout').value=power.value+'%';document.querySelector('#bout').value=brake.value+'%'}
 power.oninput=brake.oninput=hud;
-document.querySelector('#run').onclick=()=>{running=!running;if(running&&+power.value===0)power.value=35;document.querySelector('#run').textContent=running?'إيقاف':'تشغيل';status.textContent=running?'القطار يتحرك — الجرار والعربات متصلة.':'تم إيقاف الحركة.';last=performance.now();hud()};
+document.querySelector('#run').onclick=()=>{running=!running;if(running&&+power.value===0)power.value=35;document.querySelector('#run').textContent=running?'إيقاف':'تشغيل';status.textContent=running?'القطار يتحرك — القاطرة والعربات متصلة.':'تم إيقاف الحركة.';last=performance.now();hud()};
 document.querySelector('#reset').onclick=()=>{speed=0;travel=0;running=false;train.position.z=0;power.value=0;brake.value=0;document.querySelector('#run').textContent='تشغيل';status.textContent='عاد القطار إلى نقطة البداية.';hud()};
 document.querySelector('#viewBtn').onclick=()=>{viewMode=(viewMode+1)%3;status.textContent=['كاميرا جانبية','كاميرا خلفية','منظور السائق التجريبي'][viewMode]};
 document.querySelector('#horn').onclick=()=>{try{const a=new AudioContext(),o=a.createOscillator(),v=a.createGain();o.type='sawtooth';o.frequency.value=190;v.gain.value=.09;o.connect(v).connect(a.destination);o.start();o.stop(a.currentTime+.75)}catch(e){status.textContent='الصوت غير متاح'}};
