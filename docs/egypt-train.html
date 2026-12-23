@@ -63,7 +63,7 @@ button.primary{background:linear-gradient(120deg,#ff9d43,#ffd078);border-color:#
    <label>قوة الجر <output id="pout">0%</output></label><input id="power" type="range" min="0" max="100" value="0">
    <label>فرامل القطار <output id="bout">0%</output></label><input id="brake" type="range" min="0" max="100" value="0">
    <label>مستوى صوت القطار <output id="volumeOut">85%</output></label><input id="volume" type="range" min="0" max="100" value="85">
-   <div class="small">أصوات ديزل وحركة مسجلة فعليًا من جرارات عامة بترخيص مفتوح؛ ليست تسجيلًا أصليًا لجرار هنشل المصري حتى الآن.</div>
+   <div class="small">المحرك: تسجيل ديزل حقيقي لجرار صغير ألماني. العجلات: تسجيل حقيقي لطرق العجلات على القضبان من داخل عربة. ليست أصواتًا مصرية أصلية.</div>
    <div class="hint" id="status">ارفع قوة الجر ثم اضغط تشغيل. ستتحرك القاطرة والعربات المتصلة معًا.</div>
   </div>
   <div class="buttons"><button id="homeBtn">القائمة الرئيسية</button><button id="henschelPreview">هنشل الأصلي 3D</button><button class="primary" id="run">تشغيل</button><button id="viewBtn">تغيير الكاميرا</button><button id="photoRefsBtn">صور هنشل الحقيقية</button><button id="horn" title="زمور مسجل حقيقي">الزمور</button><button id="reset">إعادة</button></div>
@@ -386,10 +386,10 @@ if(typeof ResizeObserver!=='undefined')new ResizeObserver(resizeRailMap).observe
 
 
 let speed=0,travel=0,running=false,viewMode=1,last=performance.now();
-// Real locomotive recordings. These are reference diesel recordings, not an Egyptian Henschel field recording.
+// Real recordings: a German diesel shunter engine and CC0 rail-wheel clatter recorded inside a train. Not Egyptian Henschel recordings.
 const audioBase='https://commons.wikimedia.org/wiki/Special:Redirect/file/';
 const engineAudio=new Audio(audioBase+'WWS_Kleinlokomotive8211motor.ogg');
-const rollingAudio=new Audio(audioBase+'WWS_DiesellocomotiveBediamoving.ogg');
+const rollingAudio=new Audio('https://commons.wikimedia.org/wiki/Special:Redirect/file/Стук%20колёс%20поезда.ogg');
 const hornAudio=new Audio(audioBase+'Leslie_S-5T.ogg');
 engineAudio.loop=true; rollingAudio.loop=true;
 engineAudio.preload='auto'; rollingAudio.preload='auto'; hornAudio.preload='auto';
