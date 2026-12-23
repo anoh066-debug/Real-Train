@@ -91,24 +91,88 @@ const material=(c,r=.75,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:
 const blue=material(0x174d78,.48),blueLight=material(0x2b6c98,.45),cream=material(0xe5dfc8,.7),roof=material(0x34434b,.7),black=material(0x171c20,.5),metal=material(0x879196,.32,.8),glass=new THREE.MeshStandardMaterial({color:0x9bc5d8,roughness:.2,metalness:.2});
 function cube(parent,w,h,d,x,y,z,mat){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 function cyl(parent,r,len,x,y,z,mat,rotZ=0){const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,20),mat);o.rotation.z=rotZ;o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o}
-const ground=cube(scene,800,.5,800,0,-.6,-180,material(0xb6b17a));
-const track=cube(scene,5,.12,650,0,-.25,-230,material(0x9b927f));
-for(const x of [-.95,.95])cube(scene,.15,.18,650,x,-.1,-230,metal);
-const ties=[];for(let i=0;i<145;i++)ties.push(cube(scene,2.8,.16,.38,0,-.19,-i*4,material(0x78634a)));
+
+// Egyptian railway scene: ballast, concrete sleepers, steel rails and station platform
+const earthMat=material(0x9c9868),ballastMat=material(0x77766f,.95),sleeperMat=material(0x777b78,.9),railMat=material(0x9ca6aa,.25,.88);
+cube(scene,900,.55,900,0,-.72,-260,earthMat);
+cube(scene,6.4,.24,720,0,-.43,-260,ballastMat);
+const ties=[];
+for(let i=0;i<180;i++){const t=cube(scene,3.1,.2,.42,0,-.24,-i*4,sleeperMat);ties.push(t);}
+// Steel rail profile represented by polished rail heads and dark webs
+for(const x of [-1.02,1.02]){
+ cube(scene,.16,.2,720,x,-.13,-260,railMat);
+ cube(scene,.22,.08,720,x,-.27,-260,black);
+}
+// Trackside gravel shoulders
+for(const x of [-2.45,2.45])cube(scene,1.1,.16,720,x,-.39,-260,ballastMat);
+// Egyptian rural fields and village silhouettes
 const scenery=[];
-for(let i=0;i<65;i++){
- let side=i%2?1:-1,z=-25-Math.floor(i/2)*19,g=new THREE.Group();
- g.position.set(side*(12+Math.random()*18),0,z);
- const h=3+Math.random()*8;
- cube(g,5+Math.random()*5,h,6,0,h/2,0,material([0xe5c99b,0xf0d8b0,0xd7c49e,0xc6d0c2][i%4]));
- for(let y=1.2;y<h-1;y+=2)for(let x=-1.5;x<=1.6;x+=3)cube(g,.65,.9,.04,x,y,3.03,material(0x8bd0df,.35));
- scene.add(g);scenery.push(g);
- if(i%3===0){
-  const palm=new THREE.Group();palm.position.set(side*(19+Math.random()*13),0,z-4);
-  cyl(palm,.22,5.8,0,2.9,0,material(0x80603d),.08);
-  for(let k=0;k<7;k++){const leaf=cube(palm,.22,.12,3.6,0,5.55,0,material(0x397b48));leaf.rotation.y=k*Math.PI*2/7;leaf.rotation.x=-.28;}
-  scene.add(palm);scenery.push(palm);
+const fieldMats=[material(0x7c9a48),material(0xb1a05d),material(0x698b42),material(0x9a9250)];
+for(let side of [-1,1]){
+ cube(scene,34,.12,700,side*22,-.35,-260,fieldMats[side===-1?0:2]);
+ for(let row=0;row<9;row++){
+  const z=-25-row*75;
+  const furrow=cube(scene,30,.035,1.2,side*22,-.25,z,material(0x596e35));
+  scenery.push(furrow);
  }
+}
+function makePalm(x,z){
+ const g=new THREE.Group();g.position.set(x,0,z);
+ const trunk=cyl(g,.2,5.8,0,2.9,0,material(0x765337),.07);
+ for(let k=0;k<9;k++){const leaf=cube(g,.18,.13,4.1,0,5.45,0,material(k%2?0x39733c:0x4e8544));leaf.rotation.y=k*Math.PI*2/9;leaf.rotation.x=-.22;}
+ scene.add(g);scenery.push(g);
+}
+function makeVillageHouse(x,z,variant=0){
+ const g=new THREE.Group();g.position.set(x,0,z);
+ const wall=material(variant%2?0xd8c5a1:0xcdb58e),roofM=material(0x9c8061);
+ const w=5+variant%3,h=3.5+(variant%3)*.65;
+ cube(g,w,h,6,0,h/2,0,wall);
+ cube(g,w+.35,.25,6.3,0,h+.12,0,roofM);
+ for(const side of [-1,1])for(let y=1;y<h-0.8;y+=1.45)cube(g,.75,.85,.06,side*(w/2+.035),y,0,material(0x6d9aab,.3));
+ cube(g,1.0,2,.08,0,1,3.04,material(0x76563c));
+ scene.add(g);scenery.push(g);
+}
+for(let i=0;i<26;i++){
+ const side=i%2?1:-1,z=-35-Math.floor(i/2)*38;
+ makeVillageHouse(side*(13+(i%3)*4),z,i);
+ if(i%3===0)makePalm(side*(10+(i%4)*5),z-9);
+}
+// Station platform at the Shebin El-Kom event location
+const stationZ=-500,platformStone=material(0xc7c2b4),platformEdge=material(0xd8c7a0),stationWall=material(0xe2d4b9),stationTrim=material(0x8c6849);
+function makeStationNameTexture(){
+ const c=document.createElement('canvas');c.width=1024;c.height=256;const x=c.getContext('2d');
+ x.fillStyle='#15547a';x.fillRect(0,0,1024,256);x.strokeStyle='#f2d69c';x.lineWidth=12;x.strokeRect(12,12,1000,232);
+ x.fillStyle='#fff8e8';x.font='bold 112px Tahoma';x.textAlign='center';x.textBaseline='middle';x.fillText('محطة شبين الكوم',512,128);
+ const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;return new THREE.MeshStandardMaterial({map:tex,roughness:.6});
+}
+const station=new THREE.Group();station.position.set(0,0,stationZ);scene.add(station);
+// raised passenger platform, safety edge and tactile paving
+for(const side of [-1,1]){
+ const px=side*4.65;
+ cube(station,3.1,.72,100,px,.18,0,platformStone);
+ cube(station,.16,.12,100,side*3.15,.58,0,platformEdge);
+ for(let z=-47;z<48;z+=1.8)cube(station,.16,.035,.45,side*2.92,.59,z,material(0xe8dfc9));
+ // platform lamps
+ for(let z=-40;z<=40;z+=20){
+  cyl(station,.09,5.8,side*5.2,3,z,metal);
+  const lamp=new THREE.Mesh(new THREE.BoxGeometry(.65,.18,.35),material(0xffe7a6,.25));lamp.position.set(side*5.2,5.85,z);station.add(lamp);
+ }
+}
+// station building behind the platform, with arched entrances and shaded canopy
+cube(station,18,5.2,30,9.8,2.6,-4,stationWall);
+cube(station,18.8,.35,31,9.8,5.25,-4,stationTrim);
+for(let z=-15;z<=8;z+=7.5){
+ cube(station,2.1,3.2,.22,9.8,1.8,z,material(0x8aa8b0,.35));
+ cube(station,2.5,.22,.35,9.8,3.55,z,stationTrim);
+}
+cube(station,20,.22,12,5.8,4.1,14,stationTrim);
+for(let x= -3;x<=15;x+=3)cyl(station,.12,4.0,x,2,14,stationTrim);
+const signMat=makeStationNameTexture();
+const sign=new THREE.Mesh(new THREE.BoxGeometry(12,2.5,.22),signMat);sign.position.set(0,5.1,-8);station.add(sign);
+const stationClock=new THREE.Mesh(new THREE.CircleGeometry(.75,32),material(0xf4f0df));stationClock.position.set(9.8,4.2,11);stationClock.rotation.y=Math.PI/2;station.add(stationClock);
+for(const side of [-1,1]){
+ const bench=material(0x76563d);
+ for(let z=-32;z<=32;z+=16){cube(station,1.5,.16,.48,side*4.7,.95,z,bench);for(const x of [-.55,.55])cube(station,.12,.55,.12,side*4.7+x,.67,z,metal);}
 }
 const poles=[];for(let i=0;i<45;i++){let g=new THREE.Group();g.position.set(i%2?5:-5,0,-20-i*14);cyl(g,.12,6,0,3,0,metal);cube(g,2,.13,.13,0,5.9,0,metal);scene.add(g);poles.push(g)}
 // Train is built facing the negative Z direction. Each coach is a separate connected vehicle.
