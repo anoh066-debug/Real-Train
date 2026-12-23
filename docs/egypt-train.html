@@ -13,10 +13,41 @@
 .model-frame{width:100%;flex:1;min-height:0;border:1px solid #b99a61;border-radius:12px;background:#111;overflow:hidden}
 .model-frame iframe{width:100%;height:100%;border:0}
 .model-note{font-size:11px;color:#e8d7b6;line-height:1.5}
+
+/* High-energy modern locomotive simulator HUD */
+body{background:#050b12}
+.hud{padding:clamp(8px,1.5vw,18px);background:linear-gradient(180deg,#02091455 0%,transparent 24%,transparent 68%,#02091488 100%)}
+.panel,.controls{background:linear-gradient(145deg,#0a1c2beF,#07111deF);border:1px solid #28b9d0;box-shadow:0 10px 35px #0008,inset 0 1px #8ceeff22;backdrop-filter:blur(12px)}
+h1{font-size:clamp(15px,2vw,21px);color:#71e7f5;letter-spacing:.2px}
+.small{color:#b7d6df}
+.stats{gap:clamp(7px,1.4vw,18px)}
+.stat b{font-size:clamp(22px,4vw,34px);color:#ffb45e;text-shadow:0 0 18px #ff9c3c55;font-variant-numeric:tabular-nums}
+.stat small{color:#9eb9c6;font-weight:bold}
+.controls{border-color:#ffad55;border-radius:18px;padding:12px}
+.controls label{color:#e6f3f6;font-weight:bold}
+input{accent-color:#ffad55}
+button{border:1px solid #3ac5d8;border-radius:12px;padding:12px 14px;background:linear-gradient(145deg,#15394b,#0b1e2c);color:#eafaff;box-shadow:0 5px 14px #0006;font-weight:800;transition:transform .12s,filter .12s}
+button:active{transform:scale(.97);filter:brightness(1.2)}
+button.primary{background:linear-gradient(120deg,#ff9d43,#ffd078);border-color:#ffe0a0;color:#17202a;box-shadow:0 0 22px #ff9d4355}
+.hint{color:#9de8ef;font-weight:bold}
+@media(max-width:520px){
+ .hud{padding:7px}
+ .top{gap:5px}
+ .top>.panel:first-child{max-width:43%}
+ .stats{flex:1;justify-content:space-around}
+ .stat{min-width:0;flex:1}
+ .stat b{font-size:21px}
+ .stat small{font-size:9px}
+ .bottom{gap:7px}
+ .controls{border-radius:15px}
+ .buttons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .buttons button{min-width:0;font-size:11px;padding:11px 3px;white-space:nowrap}
+}
+
 </style></head><body><div id="view"></div>
 <div class="hud">
  <div class="top">
-  <div class="panel"><h1>محاكي القطار المصري</h1><div class="small">اختَر بين 6 طرازات قاطرات + 5 عربات ركاب متصلة</div></div>
+  <div class="panel"><h1>REAL TRAIN // CAB CONTROL</h1><div class="small">محاكي قيادة القطارات المصرية</div></div>
   <div class="panel stats"><div class="stat"><b id="speed">0</b><small>كم/س</small></div><div class="stat"><b id="powerText">0%</b><small>قوة الجر</small></div><div class="stat"><b id="brakeText">0%</b><small>الفرامل</small></div></div>
  </div>
  <div class="bottom">
@@ -171,7 +202,8 @@ const railMapCanvas=document.querySelector('#railMapCanvas');
 const railMapCtx=railMapCanvas.getContext('2d');
 const railMapStatus=document.querySelector('#railMapStatus');
 let railWays=[],railStops=[],railMapLoaded=false,railMapBounds=null;
-document.querySelector('#railMapOpen').onclick=()=>{
+const railMapOpen=document.querySelector('#railMapOpen');
+if(railMapOpen)railMapOpen.onclick=()=>{
  railMapModal.classList.add('open');railMapModal.setAttribute('aria-hidden','false');
  if(!railMapLoaded)loadRailMap();else drawRailMap();
 };
