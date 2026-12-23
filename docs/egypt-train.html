@@ -236,18 +236,63 @@ function drawRailMap(){
  for(const s of railStops){const p=projectRailPoint(s,w,h,24);railMapCtx.beginPath();railMapCtx.arc(p.x,p.y,s.kind==='station'?4.2:2.8,0,Math.PI*2);railMapCtx.fillStyle=s.kind==='station'?'#d64d43':'#2696c8';railMapCtx.fill();railMapCtx.strokeStyle='#fff';railMapCtx.lineWidth=1.4;railMapCtx.stroke()}
  railMapCtx.fillStyle='#26343b';railMapCtx.font='bold 13px Tahoma';railMapCtx.textAlign='right';railMapCtx.fillText('القاهرة',w-14,h-16);railMapCtx.textAlign='left';railMapCtx.fillText('الإسكندرية',14,22);
 }
+const RAIL_CACHE_DB='real-train-map-cache',RAIL_CACHE_STORE='rail-data',RAIL_CACHE_KEY='egypt-cairo-alex-v1';
+function openRailCache(){
+ return new Promise((resolve)=>{
+  if(!('indexedDB' in window)){resolve(null);return}
+  const req=indexedDB.open(RAIL_CACHE_DB,1);
+  req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains(RAIL_CACHE_STORE))db.createObjectStore(RAIL_CACHE_STORE)};
+  req.onsuccess=()=>resolve(req.result);
+  req.onerror=()=>resolve(null);
+ });
+}
+async function readRailCache(){
+ const db=await openRailCache();if(!db)return null;
+ return new Promise(resolve=>{
+  try{const req=db.transaction(RAIL_CACHE_STORE,'readonly').objectStore(RAIL_CACHE_STORE).get(RAIL_CACHE_KEY);
+   req.onsuccess=()=>{db.close();resolve(req.result||null)};
+   req.onerror=()=>{db.close();resolve(null)};
+  }catch(e){db.close();resolve(null)}
+ });
+}
+async function saveRailCache(payload){
+ const db=await openRailCache();if(!db)return;
+ return new Promise(resolve=>{
+  try{const tx=db.transaction(RAIL_CACHE_STORE,'readwrite');tx.objectStore(RAIL_CACHE_STORE).put(payload,RAIL_CACHE_KEY);
+   tx.oncomplete=()=>{db.close();resolve(true)};tx.onerror=()=>{db.close();resolve(false)};tx.onabort=()=>{db.close();resolve(false)};
+  }catch(e){db.close();resolve(false)}
+ });
+}
+function useRailData(payload,fromCache=false){
+ railWays=payload.ways||[];railStops=payload.stops||[];
+ railMapBounds=payload.bounds||{s:29.7,w:29.7,n:31.5,e:31.6};
+ railMapLoaded=railWays.length>0;
+ if(railMapLoaded){
+  railMapStatus.textContent='الخريطة جاهزة • '+railWays.length+' مقطع سكة • '+railStops.length+' محطة'+(fromCache?' • محفوظة على جهازك':'');
+  resizeRailMap();
+ }
+}
 async function loadRailMap(){
- railMapStatus.textContent='جاري جلب خطوط السكك والمحطات المجاورة للممر...';
+ railMapStatus.textContent='جاري فحص الخريطة المحفوظة على جهازك...';
+ const cached=await readRailCache();
+ if(cached&&cached.ways&&cached.ways.length){
+  useRailData(cached,true);
+  return;
+ }
+ railMapStatus.textContent='تحميل خطوط السكك والمحطات لأول مرة...';
  const query='[out:json][timeout:25];(way["railway"="rail"](29.7,29.7,31.5,31.6);node["railway"~"^(station|halt)$"](29.7,29.7,31.5,31.6););out geom;';
  const endpoints=['https://overpass.kumi.systems/api/interpreter','https://overpass-api.de/api/interpreter'];
  let data=null,lastError=null;
  for(const endpoint of endpoints){try{const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:'data='+encodeURIComponent(query)});if(!response.ok)throw new Error('HTTP '+response.status);data=await response.json();break}catch(err){lastError=err}}
- if(!data){railMapStatus.textContent='تعذر تحميل البيانات الآن. جرّب مرة أخرى عند توفر الإنترنت.';console.warn(lastError);return}
- railWays=data.elements.filter(e=>e.type==='way'&&e.geometry).map(e=>({id:e.id,geometry:e.geometry,tags:e.tags||{}}));
- railStops=data.elements.filter(e=>e.type==='node'&&e.tags&&e.tags.railway).map(e=>({id:e.id,lat:e.lat,lon:e.lon,name:e.tags.name||e.tags['name:ar']||e.tags['name:en']||'محطة بدون اسم',kind:e.tags.railway}));
- railMapBounds={s:29.7,w:29.7,n:31.5,e:31.6};railMapLoaded=true;
- railMapStatus.textContent='تم تحميل '+railWays.length+' مقطع سكة و'+railStops.length+' محطة/نقطة توقف من OpenStreetMap. اضغط على نقطة لمعرفة اسمها.';
- resizeRailMap();
+ if(!data){railMapStatus.textContent='تعذر تحميل البيانات. تحقق من الإنترنت وحاول مرة أخرى.';console.warn(lastError);return}
+ const payload={
+  ways:data.elements.filter(e=>e.type==='way'&&e.geometry).map(e=>({id:e.id,geometry:e.geometry,tags:e.tags||{}})),
+  stops:data.elements.filter(e=>e.type==='node'&&e.tags&&e.tags.railway).map(e=>({id:e.id,lat:e.lat,lon:e.lon,name:e.tags.name||e.tags['name:ar']||e.tags['name:en']||'محطة بدون اسم',kind:e.tags.railway})),
+  bounds:{s:29.7,w:29.7,n:31.5,e:31.6}
+ };
+ useRailData(payload,false);
+ if(railMapLoaded) await saveRailCache(payload);
+ railMapStatus.textContent='تم حفظ الخريطة على جهازك • '+railWays.length+' مقطع سكة • '+railStops.length+' محطة. ستفتح تلقائيًا في المرات القادمة.';
  railMapCanvas.onclick=e=>{const r=railMapCanvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let nearest=null,best=18;for(const s of railStops){const p=projectRailPoint(s,r.width,r.height,24),d=Math.hypot(p.x-x,p.y-y);if(d<best){best=d;nearest=s}}if(nearest)railMapStatus.textContent=(nearest.kind==='station'?'محطة: ':'نقطة توقف: ')+nearest.name};
 }
 if(typeof ResizeObserver!=='undefined')new ResizeObserver(resizeRailMap).observe(railMapCanvas);
