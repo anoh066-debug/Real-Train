@@ -44,8 +44,14 @@ button.primary{background:linear-gradient(120deg,#ff9d43,#ffd078);border-color:#
  .buttons button{min-width:0;font-size:11px;padding:11px 3px;white-space:nowrap}
 }
 
+
+/* Dynamic railway events */
+.event-alert{position:fixed;z-index:8;top:76px;left:50%;transform:translateX(-50%);width:min(92vw,520px);padding:11px 14px;border:2px solid #ffb84d;border-radius:14px;background:#102638ed;color:#fff;box-shadow:0 8px 28px #09233877;text-align:center;pointer-events:none;display:none}
+.event-alert strong{display:block;color:#ffd27b;font-size:15px;margin-bottom:3px}.event-alert span{font-size:12px}.event-alert em{display:block;font-style:normal;color:#8de2ff;font-size:11px;margin-top:5px}
+.event-alert.good{border-color:#47c98b}.event-alert.bad{border-color:#ff6565}
+@media(max-width:520px){.event-alert{top:105px;padding:8px 10px}.event-alert strong{font-size:13px}}
 </style></head><body><div id="view"></div>
-<div class="hud">
+<div class="event-alert" id="eventAlert"><strong id="eventTitle">استعد للرحلة</strong><span id="eventDetail">راقب الإشارات والمحطات</span><em id="eventScore">نقاط الانضباط: 100</em></div>\n<div class="hud">
  <div class="top">
   <div class="panel"><h1>REAL TRAIN // CAB CONTROL</h1><div class="small">محاكي قيادة القطارات المصرية</div></div>
   <div class="panel stats"><div class="stat"><b id="speed">0</b><small>كم/س</small></div><div class="stat"><b id="powerText">0%</b><small>قوة الجر</small></div><div class="stat"><b id="brakeText">0%</b><small>الفرامل</small></div></div>
@@ -297,16 +303,52 @@ async function loadRailMap(){
 }
 if(typeof ResizeObserver!=='undefined')new ResizeObserver(resizeRailMap).observe(railMapCanvas);
 
+
 let speed=0,travel=0,running=false,viewMode=1,last=performance.now();
+const eventAlert=document.querySelector('#eventAlert'),eventTitle=document.querySelector('#eventTitle'),eventDetail=document.querySelector('#eventDetail'),eventScore=document.querySelector('#eventScore');
+let discipline=100,hornUsed=false,activeRailEvent=null,eventCursor=0,lastEventMessage='';
+const railEvents=[
+ {id:'signal',at:180,title:'إشارة حمراء أمامك',detail:'خفّف السرعة وتوقف قبل الإشارة',kind:'stop',start:70,end:215},
+ {id:'station',at:500,title:'محطة شبين الكوم',detail:'استعد لدخول المحطة وتوقف بأمان',kind:'station',start:390,end:565},
+ {id:'limit',at:900,title:'تخفيض السرعة',detail:'السرعة القصوى 40 كم/س في هذا القطاع',kind:'limit',start:820,end:1080},
+ {id:'crossing',at:1320,title:'م passage مزلقان سكة حديد',detail:'استخدم الزمور قبل عبور المزلقان وخفّف السرعة',kind:'crossing',start:1210,end:1385}
+];
+function showRailEvent(title,detail,result=''){eventAlert.style.display='block';eventTitle.textContent=title;eventDetail.textContent=detail;eventScore.textContent='نقاط الانضباط: '+discipline+(result?' • '+result:'');}
+function scoreEvent(ok,good,bad){discipline=Math.max(0,discipline+(ok?0:-15));showRailEvent(ok?good:bad,ok?'تصرف سليم — استمر في القيادة':'مخالفة تشغيلية — انتبه للتعليمات',ok?'ممتاز':'خصم 15 نقطة');}
+function updateRailEvents(){
+ if(!activeRailEvent&&eventCursor<railEvents.length){
+  const next=railEvents[eventCursor];
+  if(travel>=next.start){activeRailEvent=next;hornUsed=false;showRailEvent(next.title,next.detail);}
+ }
+ const e=activeRailEvent;if(!e)return;
+ if(e.kind==='limit'&&travel>=e.start&&travel<=e.end&&speed>40.5&&!e.penalty){e.penalty=true;discipline=Math.max(0,discipline-10);showRailEvent('تجاوزت السرعة المحددة','الحد الأقصى هنا 40 كم/س','خصم 10 نقاط');}
+ if(e.kind==='stop'&&travel>=e.at+35){scoreEvent(speed<3.5,'توقفت عند الإشارة','تجاوزت الإشارة الحمراء');activeRailEvent=null;eventCursor++;}
+ if(e.kind==='station'&&travel>=e.at+55){scoreEvent(speed<5,'توقفت بالمحطة بأمان','تجاوزت المحطة دون توقف');activeRailEvent=null;eventCursor++;}
+ if(e.kind==='limit'&&travel>e.end){showRailEvent('انتهى قطاع تخفيض السرعة','يمكنك زيادة السرعة تدريجيًا');activeRailEvent=null;eventCursor++;}
+ if(e.kind==='crossing'&&travel>=e.at+45){scoreEvent(hornUsed,'عبور المزلقان بإطلاق الزمور','عبرت المزلقان دون استخدام الزمور');activeRailEvent=null;eventCursor++;}
+}
+function addRailEventMarkers(){
+ const postMat=material(0x26333b),redLamp=material(0xff2929,.25),yellowLamp=material(0xffcf36,.25),signMat=material(0xffd36a);
+ // إشارة حمراء بجانب السكة
+ const signal=new THREE.Group();signal.position.set(-4,0,-180);cyl(signal,.12,5.5,0,2.75,0,postMat);cube(signal,.85,1.1,.25,0,5.2,0,black);const lamp=new THREE.Mesh(new THREE.SphereGeometry(.23,16,12),redLamp);lamp.position.set(0,5.2,.17);signal.add(lamp);scene.add(signal);
+ // لوحة المحطة
+ const station=new THREE.Group();station.position.set(4,0,-500);cyl(station,.1,3.5,0,1.75,0,postMat);cube(station,2.5,.8,.15,0,3.2,0,material(0x176caa));scene.add(station);
+ // لوحة السرعة
+ const limit=new THREE.Group();limit.position.set(-4,0,-900);cyl(limit,.1,3.5,0,1.75,0,postMat);const disc=new THREE.Mesh(new THREE.CircleGeometry(.65,24),signMat);disc.position.set(0,3.1,.1);limit.add(disc);scene.add(limit);
+ // علامة المزلقان
+ const crossing=new THREE.Group();crossing.position.set(4,0,-1320);cyl(crossing,.12,4,0,2,0,postMat);cube(crossing,1.8,.18,.18,0,3.8,0,material(0xe34b35));cube(crossing,1.8,.18,.18,0,3.8,0,material(0xffffff));crossing.rotation.y=.18;scene.add(crossing);
+}
+addRailEventMarkers();
+
 const power=document.querySelector('#power'),brake=document.querySelector('#brake');
 function hud(){document.querySelector('#speed').textContent=Math.round(speed);document.querySelector('#powerText').textContent=power.value+'%';document.querySelector('#brakeText').textContent=brake.value+'%';document.querySelector('#pout').value=power.value+'%';document.querySelector('#bout').value=brake.value+'%'}
 power.oninput=brake.oninput=hud;
 document.querySelector('#run').onclick=()=>{running=!running;if(running&&+power.value===0)power.value=35;document.querySelector('#run').textContent=running?'إيقاف':'تشغيل';status.textContent=running?'القطار يتحرك — القاطرة والعربات متصلة.':'تم إيقاف الحركة.';last=performance.now();hud()};
-document.querySelector('#reset').onclick=()=>{speed=0;travel=0;running=false;train.position.z=0;power.value=0;brake.value=0;document.querySelector('#run').textContent='تشغيل';status.textContent='عاد القطار إلى نقطة البداية.';hud()};
+document.querySelector('#reset').onclick=()=>{speed=0;travel=0;running=false;train.position.z=0;power.value=0;brake.value=0;discipline=100;hornUsed=false;activeRailEvent=null;eventCursor=0;eventAlert.style.display='none';document.querySelector('#run').textContent='تشغيل';status.textContent='عاد القطار إلى نقطة البداية.';hud()};
 document.querySelector('#viewBtn').onclick=()=>{viewMode=(viewMode+1)%3;status.textContent=['كاميرا جانبية','كاميرا خلفية','منظور السائق التجريبي'][viewMode]};
-document.querySelector('#horn').onclick=()=>{try{const a=new AudioContext(),o=a.createOscillator(),v=a.createGain();o.type='sawtooth';o.frequency.value=190;v.gain.value=.09;o.connect(v).connect(a.destination);o.start();o.stop(a.currentTime+.75)}catch(e){status.textContent='الصوت غير متاح'}};
+document.querySelector('#horn').onclick=()=>{hornUsed=true;try{const a=new AudioContext(),o=a.createOscillator(),v=a.createGain();o.type='sawtooth';o.frequency.value=190;v.gain.value=.09;o.connect(v).connect(a.destination);o.start();o.stop(a.currentTime+.75)}catch(e){status.textContent='الصوت غير متاح'}};
 function animate(t){requestAnimationFrame(animate);const dt=Math.min((t-last)/1000,.05);last=t;
- if(running){let p=+power.value/100,b=+brake.value/100;speed=THREE.MathUtils.clamp(speed+(p*1.15-b*2.4-.025)*dt*3.6,0,120);if(speed<.08)speed=0;const move=speed*dt/3.6;travel+=move;train.position.z-=move;for(const w of wheels)w.rotation.x+=move/.48;
+ if(running){let p=+power.value/100,b=+brake.value/100;speed=THREE.MathUtils.clamp(speed+(p*1.15-b*2.4-.025)*dt*3.6,0,120);if(speed<.08)speed=0;const move=speed*dt/3.6;travel+=move;train.position.z-=move;for(const w of wheels)w.rotation.x+=move/.48;updateRailEvents();
  // Keep the trackside world fixed. Recycle each object only after the train passes it.
  ties.forEach(o=>{if(o.position.z>train.position.z+28)o.position.z-=580});
  poles.forEach(o=>{if(o.position.z>train.position.z+38)o.position.z-=630});
