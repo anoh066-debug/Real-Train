@@ -6,7 +6,7 @@
 <title>القطار الواقعي | القائمة الرئيسية</title>
 <style>
 :root{--gold:#e9bd70;--ink:#07131d;--panel:#102330;--muted:#b7c6cd;--line:#395363}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -10%,#34556a 0,#142b3a 38%,#07131d 78%);color:#f4f1e9;font-family:Tahoma,Arial,sans-serif;min-height:100vh}
+*{box-sizing:border-box}body{margin:0;padding-bottom:96px;background:radial-gradient(ellipse at 50% -10%,#34556a 0,#142b3a 38%,#07131d 78%);color:#f4f1e9;font-family:Tahoma,Arial,sans-serif;min-height:100vh}
 header{padding:24px 18px 10px;text-align:center}header .eyebrow{color:#c9d5d9;font-size:11px;letter-spacing:3px}h1{font-size:clamp(34px,8vw,58px);color:var(--gold);margin:12px 0 4px;text-shadow:0 5px 24px #0008}.subtitle{color:#d3dce0;font-size:14px}
 .hero{max-width:1050px;margin:12px auto 18px;padding:0 14px}.hero-art{height:clamp(170px,34vw,300px);border:1px solid #8e7952;border-radius:20px;overflow:hidden;position:relative;background:linear-gradient(180deg,#7292a2 0%,#b0b4a2 59%,#65745e 60%,#293b3d 100%)}
 .sun{position:absolute;width:58px;height:58px;border-radius:50%;background:#f4d69a;right:13%;top:16%;box-shadow:0 0 50px #f2d59a88}
@@ -20,13 +20,13 @@ select,input,button{font:inherit}select{width:100%;background:#07151f;color:#fff
 .map-card{display:flex;align-items:center;gap:14px;text-decoration:none;color:inherit}.map-card .icon{font-size:34px;margin:0}
 .controls-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}.controls-row label{font-size:13px;color:var(--muted)}.controls-row input{accent-color:var(--gold);width:22px;height:22px}
 button{border:1px solid #a58c60;border-radius:11px;padding:12px 15px;background:#203a4a;color:#fff;font-weight:bold;cursor:pointer}
-.start{display:block;width:100%;margin-top:20px;padding:17px;border:0;border-radius:14px;background:linear-gradient(100deg,#c18e43,#f2d18f,#c18e43);color:#13212a;font-size:20px;box-shadow:0 9px 28px #0006}
+.start{display:block;position:fixed;z-index:99;bottom:0;left:0;right:0;width:100%;margin:0;padding:19px 16px calc(19px + env(safe-area-inset-bottom));border:0;border-radius:16px 16px 0 0;background:linear-gradient(100deg,#c18e43,#f2d18f,#c18e43);color:#13212a;font-size:20px;font-weight:900;box-shadow:0 -8px 30px #0009;cursor:pointer}.start:active{filter:brightness(.92);transform:translateY(1px)}
 .note{font-size:11px;color:#aebdc4;line-height:1.8;text-align:center;margin:13px 8px}
 @media(min-width:700px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.map-wide{grid-column:span 2}}
 </style>
 </head>
 <body>
-<header><div class="eyebrow">EGYPTIAN RAILWAYS • SIMULATOR</div><h1>القطار الواقعي</h1><div class="subtitle">اختار رحلتك وجرارك وعرباتك قبل دخول كابينة القيادة</div></header>
+<header><div class="eyebrow">EGYPTIAN RAILWAYS • SIMULATOR</div><h1>القطار الواقعي</h1><div class="subtitle">اختار خط السير والجرار والعربات، وزر بدء الرحلة ظاهر أسفل الشاشة دائمًا</div></header>
 <div class="hero"><div class="hero-art"><div class="sun"></div><div class="city"></div><div class="rails"></div><div class="hero-label">رحلتك المصرية تبدأ من هنا</div></div></div>
 <main>
 <div class="section-title">١. اختار خط السير</div>
