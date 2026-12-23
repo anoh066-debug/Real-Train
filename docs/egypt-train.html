@@ -26,13 +26,18 @@
    <label>فرامل القطار <output id="bout">0%</output></label><input id="brake" type="range" min="0" max="100" value="0">
    <div class="hint" id="status">ارفع قوة الجر ثم اضغط تشغيل. ستتحرك القاطرة والعربات المتصلة معًا.</div>
   </div>
-  <div class="buttons"><button id="henschelPreview">هنشل الأصلي 3D</button><button class="primary" id="run">تشغيل</button><button id="viewBtn">تغيير الكاميرا</button><button id="horn">الزمور</button><button id="reset">إعادة</button></div>
+  <div class="buttons"><button id="railMapOpen">خريطة السكة</button><button id="henschelPreview">هنشل الأصلي 3D</button><button class="primary" id="run">تشغيل</button><button id="viewBtn">تغيير الكاميرا</button><button id="horn">الزمور</button><button id="reset">إعادة</button></div>
  </div>
 </div>
 <div class="model-modal" id="modelModal" aria-hidden="true">
  <div class="model-head"><div><h1 style="margin:0;color:#f4d59b">جرار هنشل AA22T المصري – النموذج الأصلي</h1><div class="small">معاينة ثلاثية الأبعاد من تصميم Omar Adel</div></div><button id="closeModel">رجوع للعبة</button></div>
  <div class="model-frame"><iframe title="Henschel AA22T 3D model by Omar Adel" allow="autoplay; fullscreen; xr-spatial-tracking" allowfullscreen loading="lazy" src="https://sketchfab.com/models/5b34df459c544e3caf39ea134539c3af/embed?autostart=1&ui_controls=1&ui_infos=0"></iframe></div>
  <div class="model-note">تقدر تلف النموذج وتقرّب وتبعّد لمشاهدة تفاصيل الجرار. دي معاينة مستقلة للنموذج الأصلي؛ لم يتم دمجه بعد كجرار قابل للقيادة مع العربات لأن ملف التنزيل وإذن إعادة الاستخدام غير مؤكدين.</div>
+</div>
+<div class="model-modal" id="railMapModal" aria-hidden="true">
+ <div class="model-head"><div><h1 style="margin:0;color:#f4d59b">خريطة خطوط ومحطات السكك – القاهرة والإسكندرية</h1><div class="small" id="railMapStatus">جاري تحميل بيانات OpenStreetMap...</div></div><button id="railMapClose">رجوع للعبة</button></div>
+ <div style="flex:1;min-height:0;background:#e8e5df;border-radius:12px;overflow:hidden;position:relative"><canvas id="railMapCanvas" style="width:100%;height:100%;display:block"></canvas></div>
+ <div class="model-note">الخطوط والنقاط من OpenStreetMap. الأحمر: محطة، الأزرق: نقطة توقف. البيانات الجغرافية لا تثبت وحدها أن كل خط مستخدم حاليًا لقطارات الركاب. © OpenStreetMap contributors.</div>
 </div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
@@ -153,7 +158,49 @@ for(let n=0;n<5;n++){const c=new THREE.Group(),z=6+n*9.6;cube(c,2.85,2.35,8.8,0,
 function coupler(z){cyl(train,.11,.8,0,.78,z,metal);cube(train,.34,.14,.8,0,.78,z,black)}
 for(let i=0;i<5;i++)coupler(4.7+i*9.6);
 train.position.set(0,0,0);
-let speed=0,travel=0,running=false,viewMode=2,last=performance.now();
+
+/* Live railway network map: Cairo–Alexandria corridor from OpenStreetMap Overpass */
+const railMapModal=document.querySelector('#railMapModal');
+const railMapCanvas=document.querySelector('#railMapCanvas');
+const railMapCtx=railMapCanvas.getContext('2d');
+const railMapStatus=document.querySelector('#railMapStatus');
+let railWays=[],railStops=[],railMapLoaded=false,railMapBounds=null;
+document.querySelector('#railMapOpen').onclick=()=>{
+ railMapModal.classList.add('open');railMapModal.setAttribute('aria-hidden','false');
+ if(!railMapLoaded)loadRailMap();else drawRailMap();
+};
+document.querySelector('#railMapClose').onclick=()=>{railMapModal.classList.remove('open');railMapModal.setAttribute('aria-hidden','true')};
+function resizeRailMap(){const r=railMapCanvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);railMapCanvas.width=Math.max(1,Math.floor(r.width*d));railMapCanvas.height=Math.max(1,Math.floor(r.height*d));railMapCtx.setTransform(d,0,0,d,0,0);drawRailMap()}
+function projectRailPoint(p,w,h,pad){
+ const b=railMapBounds,dx=b.e-b.w,dy=b.n-b.s,scale=Math.min((w-pad*2)/dx,(h-pad*2)/dy);
+ const usedW=dx*scale,usedH=dy*scale,ox=(w-usedW)/2,oy=(h-usedH)/2;
+ return {x:ox+(p.lon-b.w)*scale,y:h-(oy+(p.lat-b.s)*scale)};
+}
+function drawRailMap(){
+ if(!railMapCanvas||!railMapCtx||!railMapBounds)return;
+ const w=railMapCanvas.clientWidth,h=railMapCanvas.clientHeight;if(!w||!h)return;
+ railMapCtx.clearRect(0,0,w,h);railMapCtx.fillStyle='#e9e5dd';railMapCtx.fillRect(0,0,w,h);
+ railMapCtx.lineCap='round';railMapCtx.lineJoin='round';
+ for(const way of railWays){if(!way.geometry||way.geometry.length<2)continue;railMapCtx.beginPath();way.geometry.forEach((p,i)=>{const q=projectRailPoint({lat:p.lat,lon:p.lon},w,h,24);if(i===0)railMapCtx.moveTo(q.x,q.y);else railMapCtx.lineTo(q.x,q.y)});railMapCtx.strokeStyle='#55514a';railMapCtx.lineWidth=2.2;railMapCtx.stroke()}
+ for(const s of railStops){const p=projectRailPoint(s,w,h,24);railMapCtx.beginPath();railMapCtx.arc(p.x,p.y,s.kind==='station'?4.2:2.8,0,Math.PI*2);railMapCtx.fillStyle=s.kind==='station'?'#d64d43':'#2696c8';railMapCtx.fill();railMapCtx.strokeStyle='#fff';railMapCtx.lineWidth=1.4;railMapCtx.stroke()}
+ railMapCtx.fillStyle='#26343b';railMapCtx.font='bold 13px Tahoma';railMapCtx.textAlign='right';railMapCtx.fillText('القاهرة',w-14,h-16);railMapCtx.textAlign='left';railMapCtx.fillText('الإسكندرية',14,22);
+}
+async function loadRailMap(){
+ railMapStatus.textContent='جاري جلب خطوط السكك والمحطات المجاورة للممر...';
+ const query='[out:json][timeout:25];(way["railway"="rail"](29.7,29.7,31.5,31.6);node["railway"~"^(station|halt)$"](29.7,29.7,31.5,31.6););out geom;';
+ const endpoints=['https://overpass.kumi.systems/api/interpreter','https://overpass-api.de/api/interpreter'];
+ let data=null,lastError=null;
+ for(const endpoint of endpoints){try{const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:'data='+encodeURIComponent(query)});if(!response.ok)throw new Error('HTTP '+response.status);data=await response.json();break}catch(err){lastError=err}}
+ if(!data){railMapStatus.textContent='تعذر تحميل البيانات الآن. جرّب مرة أخرى عند توفر الإنترنت.';console.warn(lastError);return}
+ railWays=data.elements.filter(e=>e.type==='way'&&e.geometry).map(e=>({id:e.id,geometry:e.geometry,tags:e.tags||{}}));
+ railStops=data.elements.filter(e=>e.type==='node'&&e.tags&&e.tags.railway).map(e=>({id:e.id,lat:e.lat,lon:e.lon,name:e.tags.name||e.tags['name:ar']||e.tags['name:en']||'محطة بدون اسم',kind:e.tags.railway}));
+ railMapBounds={s:29.7,w:29.7,n:31.5,e:31.6};railMapLoaded=true;
+ railMapStatus.textContent='تم تحميل '+railWays.length+' مقطع سكة و'+railStops.length+' محطة/نقطة توقف من OpenStreetMap. اضغط على نقطة لمعرفة اسمها.';
+ resizeRailMap();
+ railMapCanvas.onclick=e=>{const r=railMapCanvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let nearest=null,best=18;for(const s of railStops){const p=projectRailPoint(s,r.width,r.height,24),d=Math.hypot(p.x-x,p.y-y);if(d<best){best=d;nearest=s}}if(nearest)railMapStatus.textContent=(nearest.kind==='station'?'محطة: ':'نقطة توقف: ')+nearest.name};
+}
+if(typeof ResizeObserver!=='undefined')new ResizeObserver(resizeRailMap).observe(railMapCanvas);
+\nlet speed=0,travel=0,running=false,viewMode=2,last=performance.now();
 const power=document.querySelector('#power'),brake=document.querySelector('#brake');
 function hud(){document.querySelector('#speed').textContent=Math.round(speed);document.querySelector('#powerText').textContent=power.value+'%';document.querySelector('#brakeText').textContent=brake.value+'%';document.querySelector('#pout').value=power.value+'%';document.querySelector('#bout').value=brake.value+'%'}
 power.oninput=brake.oninput=hud;
