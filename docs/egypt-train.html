@@ -112,6 +112,24 @@ button.primary{background:linear-gradient(120deg,#ff9d43,#ffd078);border-color:#
  .buttons button{min-height:36px;border-radius:9px}
 }
 
+/* True upright cab levers: independent vertical controls for touch screens */
+.levers-row{display:flex;align-items:stretch;justify-content:center;gap:12px;direction:rtl}
+.levers-row .lever-control{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;padding:9px 7px 7px;margin:5px 0}
+.levers-row .lever-control label{width:100%;gap:4px;flex-direction:column;text-align:center;align-items:center;margin-bottom:5px}
+.levers-row .lever-control output{font-size:12px}
+.levers-row .lever-control input[type=range]{writing-mode:vertical-lr;direction:rtl;appearance:none;-webkit-appearance:none;width:38px;height:126px;min-height:126px;padding:0;margin:3px auto 5px;touch-action:none}
+.levers-row .lever-control input[type=range]::-webkit-slider-runnable-track{width:9px;height:100%;border-radius:9px;background:linear-gradient(90deg,#34454d,#9aa9ad 50%,#56656b);border:1px solid #9eacaf}
+.levers-row .lever-control input[type=range]::-moz-range-track{width:9px;height:100%;border-radius:9px;background:linear-gradient(90deg,#34454d,#9aa9ad 50%,#56656b);border:1px solid #9eacaf}
+.levers-row .lever-control input[type=range]::-webkit-slider-thumb{margin-left:-9px}
+.levers-row .lever-control input[type=range]::-moz-range-thumb{margin-left:-8px}
+.levers-row .lever-scale{width:100%;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;font-size:9px}
+@media(max-width:520px){
+ .levers-row{gap:8px}
+ .levers-row .lever-control{padding:6px 5px;margin:3px 0}
+ .levers-row .lever-control label{font-size:10px}
+ .levers-row .lever-control input[type=range]{height:108px;min-height:108px;width:36px}
+ .levers-row .lever-scale{font-size:8px}
+}
 </style></head><body><div id="view"></div>
 <div class="event-alert" id="eventAlert"><strong id="eventTitle">استعد للرحلة</strong><span id="eventDetail">راقب الإشارات والمحطات</span><em id="eventScore">نقاط الانضباط: 100</em></div>\n<div class="hud">
  <div class="top">
@@ -121,8 +139,10 @@ button.primary{background:linear-gradient(120deg,#ff9d43,#ffd078);border-color:#
  <div class="bottom">
   <div class="controls">
    <div class="fleet"><label for="locoType">اختيار القاطرة المصرية</label><select id="locoType"><option value="classic66">Classic 66</option><option value="henschel">هينشل Henschel</option><option value="general">جنرال General</option><option value="khanafes">الخنافس</option><option value="canadian">الكندية</option><option value="es30aci">ES30ACi</option></select></div>
-   <div class="lever-control traction-lever"><label for="power"><span>⚡ ذراع قوة الجر</span><output id="pout">0%</output></label><input id="power" type="range" min="0" max="100" value="0"><div class="lever-scale"><span>محايد</span><span>قوة كاملة</span></div></div>
-   <div class="lever-control brake-lever"><label for="brake"><span>◉ ذراع فرامل القطار</span><output id="bout">0%</output></label><input id="brake" type="range" min="0" max="100" value="0"><div class="lever-scale"><span>تحرير</span><span>فرملة قصوى</span></div></div><div class="air-gauge"><div class="air-gauge-head"><span>ضغط أسطوانة الفرامل</span><b id="airPressure">0.0 bar</b></div><div class="air-track"><i id="airFill"></i></div><small>ضغط الهواء يرتفع وينخفض تدريجيًا حسب وضع ذراع الفرامل.</small></div>
+   <div class="levers-row">
+    <div class="lever-control traction-lever"><label for="power"><span>⚡ ذراع قوة الجر</span><output id="pout">0%</output></label><input id="power" type="range" min="0" max="100" value="0"><div class="lever-scale"><span>محايد</span><span>قوة كاملة</span></div></div>
+    <div class="lever-control brake-lever"><label for="brake"><span>◉ ذراع فرامل القطار</span><output id="bout">0%</output></label><input id="brake" type="range" min="0" max="100" value="0"><div class="lever-scale"><span>تحرير</span><span>فرملة قصوى</span></div></div>
+   </div><div class="air-gauge"><div class="air-gauge-head"><span>ضغط أسطوانة الفرامل</span><b id="airPressure">0.0 bar</b></div><div class="air-track"><i id="airFill"></i></div><small>ضغط الهواء يرتفع وينخفض تدريجيًا حسب وضع ذراع الفرامل.</small></div>
    <label>مستوى صوت القطار <output id="volumeOut">85%</output></label><input id="volume" type="range" min="0" max="100" value="85">
    <div class="small">المحرك والعجلات: تسجيلات قطارات غير مصرية. جرس المزلقان: تسجيل ميكانيكي ألماني مرخّص CC BY-SA 3.0؛ ليست أصواتًا مصرية أصلية.</div>
    <div class="hint" id="status">ارفع قوة الجر ثم اضغط تشغيل. ستتحرك القاطرة والعربات المتصلة معًا.</div>
