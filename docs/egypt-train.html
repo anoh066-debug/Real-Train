@@ -36,6 +36,7 @@
 </div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
 const modelModal=document.querySelector('#modelModal');
 document.querySelector('#henschelPreview').onclick=()=>{modelModal.classList.add('open');modelModal.setAttribute('aria-hidden','false')};
 document.querySelector('#closeModel').onclick=()=>{modelModal.classList.remove('open');modelModal.setAttribute('aria-hidden','true')};
@@ -114,8 +115,32 @@ function makeLocomotive(type='classic66'){
  if(type==='canadian'){cube(g,2.7,.55,.7,0,2.55,-L*.46,body)}
  return g
 }
+const gltfLoader=new GLTFLoader();
+let henschelAsset=null;
+function fitHenschelModel(source){
+ const model=source.clone(true);
+ model.updateMatrixWorld(true);
+ let box=new THREE.Box3().setFromObject(model),size=box.getSize(new THREE.Vector3());
+ // توجيه أطول محور أفقيًا على اتجاه السكة (محور Z).
+ if(size.x>size.z){model.rotation.y=Math.PI/2;model.updateMatrixWorld(true);box=new THREE.Box3().setFromObject(model);size=box.getSize(new THREE.Vector3())}
+ const longest=Math.max(size.x,size.z);
+ const scale=8.4/Math.max(longest,.001);
+ model.scale.setScalar(scale);model.updateMatrixWorld(true);
+ box=new THREE.Box3().setFromObject(model);
+ const center=box.getCenter(new THREE.Vector3());
+ model.position.x-=center.x;model.position.z-=center.z;model.position.y-=box.min.y;
+ model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>{if(m.map)m.map.colorSpace=THREE.SRGBColorSpace})}}});
+ return model;
+}
+function loadHenschelOnTrack(target){
+ status.textContent='جاري تحميل نموذج هنشل الأصلي على السكة...';
+ const apply=asset=>{if(loco!==target)return;while(target.children.length)target.remove(target.children[0]);target.add(fitHenschelModel(asset));status.textContent='تم تحميل نموذج هنشل AA22T الأصلي على السكة.'};
+ if(henschelAsset){apply(henschelAsset);return}
+ gltfLoader.load('./Component_1.glb',g=>{henschelAsset=g.scene;apply(henschelAsset)},undefined,err=>{console.error(err);status.textContent='تعذر تحميل ملف هنشل؛ تحقق من اتصال الإنترنت.'});
+}
 let loco=makeLocomotive(document.querySelector('#locoType').value);train.add(loco);
-document.querySelector('#locoType').addEventListener('change',e=>{train.remove(loco);wheels.length=0;loco=makeLocomotive(e.target.value);train.add(loco);status.textContent='تم تغيير القاطرة إلى '+e.target.selectedOptions[0].text+' — نموذج ثلاثي الأبعاد أولي.';});
+if(document.querySelector('#locoType').value==='henschel')loadHenschelOnTrack(loco);
+document.querySelector('#locoType').addEventListener('change',e=>{train.remove(loco);wheels.length=0;loco=makeLocomotive(e.target.value);train.add(loco);if(e.target.value==='henschel')loadHenschelOnTrack(loco);else status.textContent='تم تغيير القاطرة إلى '+e.target.selectedOptions[0].text+' — نموذج ثلاثي الأبعاد أولي.';});
 const coaches=[];
 for(let n=0;n<5;n++){const c=new THREE.Group(),z=6+n*9.6;cube(c,2.85,2.35,8.8,0,2.05,0,blue);cube(c,2.9,.22,8.9,0,3.34,0,roof);cube(c,2.88,.28,8.75,0,.82,0,cream);
  for(const side of [-1,1]){cube(c,.05,.12,8.1,side*1.44,1.03,0,cream);for(let j=0;j<7;j++){cube(c,.045,.86,.78,side*1.46,2.38,-3.35+j*1.12,glass);cube(c,.06,.08,.84,side*1.49,2.38,-3.35+j*1.12,cream)}}
