@@ -85,6 +85,33 @@ button.primary{background:linear-gradient(120deg,#ff9d43,#ffd078);border-color:#
  .bottom{max-height:49vh}
 }
 
+
+/* Industrial locomotive-style controls */
+.controls{background:linear-gradient(145deg,#182a33f5,#0b151df5);border:1px solid #71828a;box-shadow:inset 0 1px 0 #ffffff18,0 8px 24px #0006}
+.lever-control{position:relative;margin:7px 0 9px;padding:8px 10px 6px;border-radius:11px;background:linear-gradient(180deg,#263b45,#14242c);border:1px solid #526a74;box-shadow:inset 0 1px 4px #0008}
+.lever-control label{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px;color:#f0e5c9;font-weight:700;font-size:13px}
+.lever-control output{min-width:48px;text-align:center;padding:3px 8px;border-radius:7px;background:#07151c;color:#f5d18b;border:1px solid #627781;font-variant-numeric:tabular-nums}
+.lever-control input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:28px;margin:0;background:transparent;cursor:pointer;touch-action:pan-y}
+.lever-control input[type=range]::-webkit-slider-runnable-track{height:9px;border-radius:9px;background:linear-gradient(90deg,#56656b,#9aa9ad 50%,#34454d);border:1px solid #9eacaf;box-shadow:inset 0 2px 4px #0009}
+.lever-control input[type=range]::-moz-range-track{height:9px;border-radius:9px;background:linear-gradient(90deg,#56656b,#9aa9ad 50%,#34454d);border:1px solid #9eacaf;box-shadow:inset 0 2px 4px #0009}
+.traction-lever input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:27px;height:27px;margin-top:-10px;border-radius:8px;border:2px solid #f6d49a;background:linear-gradient(145deg,#fff0c8,#c68c3e 48%,#75461e);box-shadow:0 3px 7px #000b,inset 0 1px 2px #fff9}
+.brake-lever input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:27px;height:27px;margin-top:-10px;border-radius:50%;border:2px solid #ffd0c8;background:linear-gradient(145deg,#ffe0d9,#d65a45 52%,#75251f);box-shadow:0 3px 7px #000b,inset 0 1px 2px #fff9}
+.traction-lever input[type=range]::-moz-range-thumb{width:23px;height:23px;border-radius:8px;border:2px solid #f6d49a;background:linear-gradient(145deg,#fff0c8,#c68c3e 48%,#75461e);box-shadow:0 3px 7px #000b}
+.brake-lever input[type=range]::-moz-range-thumb{width:23px;height:23px;border-radius:50%;border:2px solid #ffd0c8;background:linear-gradient(145deg,#ffe0d9,#d65a45 52%,#75251f);box-shadow:0 3px 7px #000b}
+.lever-scale{display:flex;justify-content:space-between;color:#9fb5bd;font-size:9px;margin-top:1px}
+.buttons button{border:1px solid #6d8790;background:linear-gradient(180deg,#344d58,#152832);box-shadow:0 3px 0 #071219,0 5px 9px #0005;transition:transform .08s,filter .08s}
+.buttons button:active{transform:translateY(2px);box-shadow:0 1px 0 #071219;filter:brightness(1.2)}
+.buttons button.primary{background:linear-gradient(180deg,#f2c779,#b77c30);border-color:#ffe0a2;color:#1d2930}
+#emergencyBrakeBtn{border-color:#d36b5d;background:linear-gradient(180deg,#743d38,#351d20)}
+@media(max-width:520px){
+ .lever-control{margin:4px 0 5px;padding:5px 8px 3px}
+ .lever-control label{font-size:11px;margin-bottom:3px}
+ .lever-control input[type=range]{height:24px}
+ .lever-control input[type=range]::-webkit-slider-thumb{width:25px;height:25px;margin-top:-9px}
+ .lever-scale{font-size:8px}
+ .buttons button{min-height:36px;border-radius:9px}
+}
+
 </style></head><body><div id="view"></div>
 <div class="event-alert" id="eventAlert"><strong id="eventTitle">استعد للرحلة</strong><span id="eventDetail">راقب الإشارات والمحطات</span><em id="eventScore">نقاط الانضباط: 100</em></div>\n<div class="hud">
  <div class="top">
@@ -94,8 +121,8 @@ button.primary{background:linear-gradient(120deg,#ff9d43,#ffd078);border-color:#
  <div class="bottom">
   <div class="controls">
    <div class="fleet"><label for="locoType">اختيار القاطرة المصرية</label><select id="locoType"><option value="classic66">Classic 66</option><option value="henschel">هينشل Henschel</option><option value="general">جنرال General</option><option value="khanafes">الخنافس</option><option value="canadian">الكندية</option><option value="es30aci">ES30ACi</option></select></div>
-   <label>قوة الجر <output id="pout">0%</output></label><input id="power" type="range" min="0" max="100" value="0">
-   <label>فرامل القطار <output id="bout">0%</output></label><input id="brake" type="range" min="0" max="100" value="0"><div class="air-gauge"><div class="air-gauge-head"><span>ضغط أسطوانة الفرامل</span><b id="airPressure">0.0 bar</b></div><div class="air-track"><i id="airFill"></i></div><small>ضغط الهواء يرتفع وينخفض تدريجيًا حسب وضع ذراع الفرامل.</small></div>
+   <div class="lever-control traction-lever"><label for="power"><span>⚡ ذراع قوة الجر</span><output id="pout">0%</output></label><input id="power" type="range" min="0" max="100" value="0"><div class="lever-scale"><span>محايد</span><span>قوة كاملة</span></div></div>
+   <div class="lever-control brake-lever"><label for="brake"><span>◉ ذراع فرامل القطار</span><output id="bout">0%</output></label><input id="brake" type="range" min="0" max="100" value="0"><div class="lever-scale"><span>تحرير</span><span>فرملة قصوى</span></div></div><div class="air-gauge"><div class="air-gauge-head"><span>ضغط أسطوانة الفرامل</span><b id="airPressure">0.0 bar</b></div><div class="air-track"><i id="airFill"></i></div><small>ضغط الهواء يرتفع وينخفض تدريجيًا حسب وضع ذراع الفرامل.</small></div>
    <label>مستوى صوت القطار <output id="volumeOut">85%</output></label><input id="volume" type="range" min="0" max="100" value="85">
    <div class="small">المحرك والعجلات: تسجيلات قطارات غير مصرية. جرس المزلقان: تسجيل ميكانيكي ألماني مرخّص CC BY-SA 3.0؛ ليست أصواتًا مصرية أصلية.</div>
    <div class="hint" id="status">ارفع قوة الجر ثم اضغط تشغيل. ستتحرك القاطرة والعربات المتصلة معًا.</div>
