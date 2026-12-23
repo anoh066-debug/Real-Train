@@ -66,7 +66,7 @@ button.primary{background:linear-gradient(120deg,#ff9d43,#ffd078);border-color:#
    <div class="small">المحرك والعجلات: تسجيلات قطارات غير مصرية. جرس المزلقان: تسجيل ميكانيكي ألماني مرخّص CC BY-SA 3.0؛ ليست أصواتًا مصرية أصلية.</div>
    <div class="hint" id="status">ارفع قوة الجر ثم اضغط تشغيل. ستتحرك القاطرة والعربات المتصلة معًا.</div>
   </div>
-  <div class="buttons"><button id="homeBtn">القائمة الرئيسية</button><button id="henschelPreview">هنشل الأصلي 3D</button><button class="primary" id="run">تشغيل</button><button id="viewBtn">تغيير الكاميرا</button><button id="photoRefsBtn">صور هنشل الحقيقية</button><button id="horn" title="زمور مسجل حقيقي">الزمور</button><button id="reset">إعادة</button></div>
+  <div class="buttons"><button id="homeBtn">القائمة الرئيسية</button><button id="henschelPreview">هنشل الأصلي 3D</button><button class="primary" id="run">تشغيل</button><button id="viewBtn">تغيير الكاميرا</button><button id="headlightBtn">الكشافات: مغلقة</button><button id="photoRefsBtn">صور هنشل الحقيقية</button><button id="horn" title="زمور مسجل حقيقي">الزمور</button><button id="reset">إعادة</button></div>
  </div>
 </div>
 <div class="model-modal" id="modelModal" aria-hidden="true">
@@ -196,6 +196,8 @@ const poles=[];for(let i=0;i<45;i++){let g=new THREE.Group();g.position.set(i%2?
 const train=new THREE.Group();scene.add(train);
 const wheels=[];
 function addWheelPair(parent,z){for(const x of [-1.13,1.13]){const w=cyl(parent,.48,.18,x,.58,z,black,Math.PI/2);wheels.push(w);cyl(parent,.22,.19,x*1.01,.58,z,metal,Math.PI/2)}}
+const headlightSpots=[];
+let headlightsOn=false;
 function makeLocomotive(type='classic66'){
  const g=new THREE.Group();
  const specs={
@@ -229,6 +231,8 @@ function makeLocomotive(type='classic66'){
  // مصابيح أمامية، أرقام، كشافات سفلية ومصدات
  for(const x of [-.95,.95]){
   cyl(g,.17,.12,x,2.02,-L/2-.08,stripe);
+  const beam=new THREE.SpotLight(0xffe8b2,headlightsOn?3.8:0,125,Math.PI/7,.5,1.5);
+  beam.position.set(x,2.02,-L/2-.18);beam.target.position.set(x*.35,1.15,-L/2-65);g.add(beam);g.add(beam.target);headlightSpots.push(beam);
   cyl(g,.085,.05,x,2.02,-L/2-.16,material(0xffe6a1,.2));
   cyl(g,.12,.08,x,1.05,-L/2-.08,metal);
  }
@@ -284,7 +288,7 @@ const requestedCars=Math.max(1,Math.min(10,Number(launchParams.get('cars'))||5))
 document.querySelector('#homeBtn').onclick=()=>{location.href='index.html'};
 let loco=makeLocomotive(document.querySelector('#locoType').value);train.add(loco);
 if(document.querySelector('#locoType').value==='henschel')loadHenschelOnTrack(loco);
-document.querySelector('#locoType').addEventListener('change',e=>{train.remove(loco);wheels.length=0;loco=makeLocomotive(e.target.value);train.add(loco);if(e.target.value==='henschel')loadHenschelOnTrack(loco);else status.textContent='تم تغيير القاطرة إلى '+e.target.selectedOptions[0].text+' — نموذج ثلاثي الأبعاد أولي.';});
+document.querySelector('#locoType').addEventListener('change',e=>{train.remove(loco);wheels.length=0;headlightSpots.length=0;loco=makeLocomotive(e.target.value);train.add(loco);if(e.target.value==='henschel')loadHenschelOnTrack(loco);else status.textContent='تم تغيير القاطرة إلى '+e.target.selectedOptions[0].text+' — نموذج ثلاثي الأبعاد أولي.';});
 const coaches=[];
 for(let n=0;n<requestedCars;n++){const c=new THREE.Group(),z=6+n*9.6;cube(c,2.85,2.35,8.8,0,2.05,0,blue);cube(c,2.9,.22,8.9,0,3.34,0,roof);cube(c,2.88,.28,8.75,0,.82,0,cream);
  for(const side of [-1,1]){cube(c,.05,.12,8.1,side*1.44,1.03,0,cream);for(let j=0;j<7;j++){cube(c,.045,.86,.78,side*1.46,2.38,-3.35+j*1.12,glass);cube(c,.06,.08,.84,side*1.49,2.38,-3.35+j*1.12,cream)}}
@@ -468,6 +472,7 @@ power.oninput=brake.oninput=hud;document.querySelector('#volume').oninput=setTra
 document.querySelector('#run').onclick=()=>{running=!running;if(running)initTrainAudio();if(running&&+power.value===0)power.value=35;document.querySelector('#run').textContent=running?'إيقاف':'تشغيل';status.textContent=running?'القطار يتحرك — القاطرة والعربات متصلة.':'تم إيقاف الحركة.';last=performance.now();hud()};
 document.querySelector('#reset').onclick=()=>{speed=0;travel=0;running=false;train.position.z=0;power.value=0;brake.value=0;discipline=100;hornUsed=false;activeRailEvent=null;eventCursor=0;eventStopSince=null;stopCrossingBell();eventAlert.style.display='none';document.querySelector('#run').textContent='تشغيل';status.textContent='عاد القطار إلى نقطة البداية.';hud()};
 document.querySelector('#viewBtn').onclick=()=>{viewMode=(viewMode+1)%3;status.textContent=['كاميرا جانبية','كاميرا خلفية','منظور السائق التجريبي'][viewMode]};
+document.querySelector('#headlightBtn').onclick=()=>{headlightsOn=!headlightsOn;headlightSpots.forEach(light=>light.intensity=headlightsOn?3.8:0);document.querySelector('#headlightBtn').textContent='الكشافات: '+(headlightsOn?'مفتوحة':'مغلقة');status.textContent=headlightsOn?'تم تشغيل كشافات مقدمة الجرار.':'تم إطفاء كشافات الجرار.'};
 document.querySelector('#photoRefsBtn').onclick=()=>{document.querySelector('#photoRefsModal').classList.add('open');document.querySelector('#photoRefsModal').setAttribute('aria-hidden','false')};document.querySelector('#photoRefsClose').onclick=()=>{document.querySelector('#photoRefsModal').classList.remove('open');document.querySelector('#photoRefsModal').setAttribute('aria-hidden','true')};document.querySelector('#horn').onclick=()=>{hornUsed=true;playHorn();status.textContent='تم إطلاق زمور القطار المسجل.'};
 function animate(t){requestAnimationFrame(animate);const dt=Math.min((t-last)/1000,.05);last=t;
  updateTrainAudio();
@@ -482,7 +487,7 @@ function animate(t){requestAnimationFrame(animate);const dt=Math.min((t-last)/10
  const target=new THREE.Vector3(0,1.8,train.position.z-4);
  if(viewMode===0){camera.position.set(13,7,train.position.z+12);camera.lookAt(0,1.5,train.position.z-7)}
  else if(viewMode===1){camera.position.set(0,6,train.position.z+30);camera.lookAt(0,1.5,train.position.z-15)}
- else {camera.position.set(0,4.05,train.position.z-2.55);camera.lookAt(0,3.65,train.position.z-48)}
+ else {const cabShake=Math.min(speed/120,1);camera.position.set(.18+Math.sin(t*.018)*.012*cabShake,3.72+Math.sin(t*.026)*.018*cabShake,train.position.z-2.05);camera.lookAt(.1,3.48,train.position.z-58);camera.fov=THREE.MathUtils.damp(camera.fov,58+cabShake*5,2,dt);camera.updateProjectionMatrix()}
  hud();renderer.render(scene,camera)
 }
 requestAnimationFrame(animate);addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7))});hud();
