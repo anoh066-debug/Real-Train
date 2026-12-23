@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#101820"><title>محاكي القطار المصري | Real Train</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#17232a;color:#fff;font-family:Tahoma,Arial,sans-serif}#view{position:fixed;inset:0}canvas{display:block}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#a9d9eb;color:#12344b;font-family:Tahoma,Arial,sans-serif}#view{position:fixed;inset:0}canvas{display:block}
 .hud{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:10px;pointer-events:none}.top,.bottom{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.panel{background:#101820df;border:1px solid #b99a61;border-radius:12px;padding:9px 12px;backdrop-filter:blur(5px)}h1{font-size:16px;margin:0 0 4px;color:#f4d59b}.small{font-size:10px;color:#c8d0d3}.stats{display:flex;gap:12px}.stat{text-align:center;min-width:54px}.stat b{display:block;font-size:21px;color:#f2d08c}.stat small{font-size:10px;color:#ccd4d6}.bottom{align-items:end;pointer-events:auto}.controls{width:min(440px,100%);background:#101820e8;border:1px solid #64747c;border-radius:13px;padding:10px}.fleet{display:none!important}.fleet label{font-size:11px;color:#ead9b7;white-space:nowrap}.fleet select{min-width:0;flex:1;background:#172630;color:#fff;border:1px solid #b99a61;border-radius:8px;padding:8px;font:inherit}.controls label{display:flex;justify-content:space-between;font-size:12px;margin:4px 0}input{width:100%;accent-color:#d9ad62}button{border:1px solid #b99a61;border-radius:10px;padding:11px 12px;background:#263b46;color:white;font-weight:bold}button.primary{background:#c69a52;color:#17232a}.buttons{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}#railMapOpen{display:none}.hint{font-size:11px;line-height:1.5;color:#ead9b7;margin-top:6px}@media(max-width:520px){.hud{padding:7px}.panel{padding:7px}.top{align-items:flex-start}.stats{gap:4px}.stat{min-width:43px}.stat b{font-size:18px}.bottom{flex-direction:column-reverse}.controls{width:100%;padding:7px}.buttons{width:100%;justify-content:stretch}.buttons button{flex:1;padding:9px 5px}.small{display:none}}
 
 /* Original Henschel model preview */
@@ -15,21 +15,21 @@
 .model-note{font-size:11px;color:#e8d7b6;line-height:1.5}
 
 /* High-energy modern locomotive simulator HUD */
-body{background:#050b12}
-.hud{padding:clamp(8px,1.5vw,18px);background:linear-gradient(180deg,#02091455 0%,transparent 24%,transparent 68%,#02091488 100%)}
-.panel,.controls{background:linear-gradient(145deg,#0a1c2beF,#07111deF);border:1px solid #28b9d0;box-shadow:0 10px 35px #0008,inset 0 1px #8ceeff22;backdrop-filter:blur(12px)}
-h1{font-size:clamp(15px,2vw,21px);color:#71e7f5;letter-spacing:.2px}
-.small{color:#b7d6df}
+body{background:#a9d9eb}
+.hud{padding:clamp(8px,1.5vw,18px);background:linear-gradient(180deg,#dff7ff55 0%,transparent 25%,transparent 70%,#e7f6f988 100%)}
+.panel,.controls{background:linear-gradient(145deg,#ffffffed,#e9f8ffed);border:1px solid #16a7ce;box-shadow:0 10px 35px #155b7a33,inset 0 1px #ffffff;backdrop-filter:blur(12px)}
+h1{font-size:clamp(15px,2vw,21px);color:#087cae;letter-spacing:.2px}
+.small{color:#45677a}
 .stats{gap:clamp(7px,1.4vw,18px)}
-.stat b{font-size:clamp(22px,4vw,34px);color:#ffb45e;text-shadow:0 0 18px #ff9c3c55;font-variant-numeric:tabular-nums}
-.stat small{color:#9eb9c6;font-weight:bold}
+.stat b{font-size:clamp(22px,4vw,34px);color:#e87813;text-shadow:0 0 14px #ffbd6944;font-variant-numeric:tabular-nums}
+.stat small{color:#45677a;font-weight:bold}
 .controls{border-color:#ffad55;border-radius:18px;padding:12px}
-.controls label{color:#e6f3f6;font-weight:bold}
+.controls label{color:#173d55;font-weight:bold}
 input{accent-color:#ffad55}
 button{border:1px solid #3ac5d8;border-radius:12px;padding:12px 14px;background:linear-gradient(145deg,#15394b,#0b1e2c);color:#eafaff;box-shadow:0 5px 14px #0006;font-weight:800;transition:transform .12s,filter .12s}
 button:active{transform:scale(.97);filter:brightness(1.2)}
 button.primary{background:linear-gradient(120deg,#ff9d43,#ffd078);border-color:#ffe0a0;color:#17202a;box-shadow:0 0 22px #ff9d4355}
-.hint{color:#9de8ef;font-weight:bold}
+.hint{color:#087cae;font-weight:bold}
 @media(max-width:520px){
  .hud{padding:7px}
  .top{gap:5px}
@@ -77,20 +77,33 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 const modelModal=document.querySelector('#modelModal');
 document.querySelector('#henschelPreview').onclick=()=>{modelModal.classList.add('open');modelModal.setAttribute('aria-hidden','false')};
 document.querySelector('#closeModel').onclick=()=>{modelModal.classList.remove('open');modelModal.setAttribute('aria-hidden','true')};
-const root=document.querySelector('#view'),scene=new THREE.Scene();scene.background=new THREE.Color(0x9bb7c7);scene.fog=new THREE.Fog(0x9bb7c7,95,420);
+const root=document.querySelector('#view'),scene=new THREE.Scene();scene.background=new THREE.Color(0x8fd3f0);scene.fog=new THREE.Fog(0xc4e6ee,150,560);
 const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,1000);camera.position.set(15,10,23);
 const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.outputColorSpace=THREE.SRGBColorSpace;root.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xe6f3ff,0x62513c,2.1));const sun=new THREE.DirectionalLight(0xffedcf,2.3);sun.position.set(-35,65,30);sun.castShadow=true;scene.add(sun);
+scene.add(new THREE.HemisphereLight(0xf1fbff,0x9b875d,2.5));const sun=new THREE.DirectionalLight(0xfff3d7,2.8);sun.position.set(-35,65,30);sun.castShadow=true;scene.add(sun);
 const material=(c,r=.75,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
 const blue=material(0x174d78,.48),blueLight=material(0x2b6c98,.45),cream=material(0xe5dfc8,.7),roof=material(0x34434b,.7),black=material(0x171c20,.5),metal=material(0x879196,.32,.8),glass=new THREE.MeshStandardMaterial({color:0x9bc5d8,roughness:.2,metalness:.2});
 function cube(parent,w,h,d,x,y,z,mat){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 function cyl(parent,r,len,x,y,z,mat,rotZ=0){const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,20),mat);o.rotation.z=rotZ;o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o}
-const ground=cube(scene,800,.5,800,0,-.6,-180,material(0x87916f));
-const track=cube(scene,5,.12,650,0,-.25,-230,material(0x68645d));
+const ground=cube(scene,800,.5,800,0,-.6,-180,material(0xb6b17a));
+const track=cube(scene,5,.12,650,0,-.25,-230,material(0x9b927f));
 for(const x of [-.95,.95])cube(scene,.15,.18,650,x,-.1,-230,metal);
-const ties=[];for(let i=0;i<145;i++)ties.push(cube(scene,2.8,.16,.38,0,-.19,-i*4,material(0x4d4034)));
+const ties=[];for(let i=0;i<145;i++)ties.push(cube(scene,2.8,.16,.38,0,-.19,-i*4,material(0x78634a)));
 const scenery=[];
-for(let i=0;i<65;i++){let side=i%2?1:-1,z=-25-Math.floor(i/2)*19;let g=new THREE.Group();g.position.set(side*(12+Math.random()*18),0,z);let h=3+Math.random()*9;cube(g,5+Math.random()*5,h,6,0,h/2,0,material([0xb5a58c,0x9b9a86,0xc1b39b,0x858f8d][i%4]));for(let y=1.2;y<h-1;y+=2)for(let x=-1.5;x<=1.6;x+=3)cube(g,.65,.9,.04,x,y,3.03,glass);scene.add(g);scenery.push(g)}
+for(let i=0;i<65;i++){
+ let side=i%2?1:-1,z=-25-Math.floor(i/2)*19,g=new THREE.Group();
+ g.position.set(side*(12+Math.random()*18),0,z);
+ const h=3+Math.random()*8;
+ cube(g,5+Math.random()*5,h,6,0,h/2,0,material([0xe5c99b,0xf0d8b0,0xd7c49e,0xc6d0c2][i%4]));
+ for(let y=1.2;y<h-1;y+=2)for(let x=-1.5;x<=1.6;x+=3)cube(g,.65,.9,.04,x,y,3.03,material(0x8bd0df,.35));
+ scene.add(g);scenery.push(g);
+ if(i%3===0){
+  const palm=new THREE.Group();palm.position.set(side*(19+Math.random()*13),0,z-4);
+  cyl(palm,.22,5.8,0,2.9,0,material(0x80603d),.08);
+  for(let k=0;k<7;k++){const leaf=cube(palm,.22,.12,3.6,0,5.55,0,material(0x397b48));leaf.rotation.y=k*Math.PI*2/7;leaf.rotation.x=-.28;}
+  scene.add(palm);scenery.push(palm);
+ }
+}
 const poles=[];for(let i=0;i<45;i++){let g=new THREE.Group();g.position.set(i%2?5:-5,0,-20-i*14);cyl(g,.12,6,0,3,0,metal);cube(g,2,.13,.13,0,5.9,0,metal);scene.add(g);poles.push(g)}
 // Train is built facing the negative Z direction. Each coach is a separate connected vehicle.
 const train=new THREE.Group();scene.add(train);
@@ -239,7 +252,7 @@ async function loadRailMap(){
 }
 if(typeof ResizeObserver!=='undefined')new ResizeObserver(resizeRailMap).observe(railMapCanvas);
 
-let speed=0,travel=0,running=false,viewMode=2,last=performance.now();
+let speed=0,travel=0,running=false,viewMode=1,last=performance.now();
 const power=document.querySelector('#power'),brake=document.querySelector('#brake');
 function hud(){document.querySelector('#speed').textContent=Math.round(speed);document.querySelector('#powerText').textContent=power.value+'%';document.querySelector('#brakeText').textContent=brake.value+'%';document.querySelector('#pout').value=power.value+'%';document.querySelector('#bout').value=brake.value+'%'}
 power.oninput=brake.oninput=hud;
