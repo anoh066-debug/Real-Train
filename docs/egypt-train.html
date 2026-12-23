@@ -200,7 +200,8 @@ async function loadRailMap(){
  railMapCanvas.onclick=e=>{const r=railMapCanvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let nearest=null,best=18;for(const s of railStops){const p=projectRailPoint(s,r.width,r.height,24),d=Math.hypot(p.x-x,p.y-y);if(d<best){best=d;nearest=s}}if(nearest)railMapStatus.textContent=(nearest.kind==='station'?'محطة: ':'نقطة توقف: ')+nearest.name};
 }
 if(typeof ResizeObserver!=='undefined')new ResizeObserver(resizeRailMap).observe(railMapCanvas);
-\nlet speed=0,travel=0,running=false,viewMode=2,last=performance.now();
+
+let speed=0,travel=0,running=false,viewMode=2,last=performance.now();
 const power=document.querySelector('#power'),brake=document.querySelector('#brake');
 function hud(){document.querySelector('#speed').textContent=Math.round(speed);document.querySelector('#powerText').textContent=power.value+'%';document.querySelector('#brakeText').textContent=brake.value+'%';document.querySelector('#pout').value=power.value+'%';document.querySelector('#bout').value=brake.value+'%'}
 power.oninput=brake.oninput=hud;
