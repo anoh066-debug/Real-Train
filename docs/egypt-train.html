@@ -306,24 +306,24 @@ if(typeof ResizeObserver!=='undefined')new ResizeObserver(resizeRailMap).observe
 
 let speed=0,travel=0,running=false,viewMode=1,last=performance.now();
 const eventAlert=document.querySelector('#eventAlert'),eventTitle=document.querySelector('#eventTitle'),eventDetail=document.querySelector('#eventDetail'),eventScore=document.querySelector('#eventScore');
-let discipline=100,hornUsed=false,activeRailEvent=null,eventCursor=0,lastEventMessage='';
+let discipline=100,hornUsed=false,activeRailEvent=null,eventCursor=0,eventStopSince=null;
 const railEvents=[
  {id:'signal',at:180,title:'إشارة حمراء أمامك',detail:'خفّف السرعة وتوقف قبل الإشارة',kind:'stop',start:70,end:215},
  {id:'station',at:500,title:'محطة شبين الكوم',detail:'استعد لدخول المحطة وتوقف بأمان',kind:'station',start:390,end:565},
  {id:'limit',at:900,title:'تخفيض السرعة',detail:'السرعة القصوى 40 كم/س في هذا القطاع',kind:'limit',start:820,end:1080},
- {id:'crossing',at:1320,title:'م passage مزلقان سكة حديد',detail:'استخدم الزمور قبل عبور المزلقان وخفّف السرعة',kind:'crossing',start:1210,end:1385}
+ {id:'crossing',at:1320,title:'مزلقان سكة حديد',detail:'استخدم الزمور قبل عبور المزلقان وخفّف السرعة',kind:'crossing',start:1210,end:1385}
 ];
 function showRailEvent(title,detail,result=''){eventAlert.style.display='block';eventTitle.textContent=title;eventDetail.textContent=detail;eventScore.textContent='نقاط الانضباط: '+discipline+(result?' • '+result:'');}
 function scoreEvent(ok,good,bad){discipline=Math.max(0,discipline+(ok?0:-15));showRailEvent(ok?good:bad,ok?'تصرف سليم — استمر في القيادة':'مخالفة تشغيلية — انتبه للتعليمات',ok?'ممتاز':'خصم 15 نقطة');}
 function updateRailEvents(){
  if(!activeRailEvent&&eventCursor<railEvents.length){
   const next=railEvents[eventCursor];
-  if(travel>=next.start){activeRailEvent=next;hornUsed=false;showRailEvent(next.title,next.detail);}
+  if(travel>=next.start){activeRailEvent=next;hornUsed=false;eventStopSince=null;showRailEvent(next.title,next.detail);}
  }
  const e=activeRailEvent;if(!e)return;
  if(e.kind==='limit'&&travel>=e.start&&travel<=e.end&&speed>40.5&&!e.penalty){e.penalty=true;discipline=Math.max(0,discipline-10);showRailEvent('تجاوزت السرعة المحددة','الحد الأقصى هنا 40 كم/س','خصم 10 نقاط');}
- if(e.kind==='stop'&&travel>=e.at+35){scoreEvent(speed<3.5,'توقفت عند الإشارة','تجاوزت الإشارة الحمراء');activeRailEvent=null;eventCursor++;}
- if(e.kind==='station'&&travel>=e.at+55){scoreEvent(speed<5,'توقفت بالمحطة بأمان','تجاوزت المحطة دون توقف');activeRailEvent=null;eventCursor++;}
+ if(e.kind==='stop'){if(travel>=e.at-30&&travel<=e.at+35&&speed<3.5){eventStopSince??=performance.now();if(performance.now()-eventStopSince>1500){scoreEvent(true,'توقفت عند الإشارة','تجاوزت الإشارة الحمراء');activeRailEvent=null;eventCursor++;eventStopSince=null;}}else eventStopSince=null;if(travel>e.at+35){scoreEvent(false,'توقفت عند الإشارة','تجاوزت الإشارة الحمراء');activeRailEvent=null;eventCursor++;eventStopSince=null;}}
+ if(e.kind==='station'){if(travel>=e.at-40&&travel<=e.at+45&&speed<5){eventStopSince??=performance.now();if(performance.now()-eventStopSince>1500){scoreEvent(true,'توقفت بالمحطة بأمان','تجاوزت المحطة دون توقف');activeRailEvent=null;eventCursor++;eventStopSince=null;}}else eventStopSince=null;if(travel>e.at+45){scoreEvent(false,'توقفت بالمحطة بأمان','تجاوزت المحطة دون توقف');activeRailEvent=null;eventCursor++;eventStopSince=null;}}
  if(e.kind==='limit'&&travel>e.end){showRailEvent('انتهى قطاع تخفيض السرعة','يمكنك زيادة السرعة تدريجيًا');activeRailEvent=null;eventCursor++;}
  if(e.kind==='crossing'&&travel>=e.at+45){scoreEvent(hornUsed,'عبور المزلقان بإطلاق الزمور','عبرت المزلقان دون استخدام الزمور');activeRailEvent=null;eventCursor++;}
 }
@@ -344,7 +344,7 @@ const power=document.querySelector('#power'),brake=document.querySelector('#brak
 function hud(){document.querySelector('#speed').textContent=Math.round(speed);document.querySelector('#powerText').textContent=power.value+'%';document.querySelector('#brakeText').textContent=brake.value+'%';document.querySelector('#pout').value=power.value+'%';document.querySelector('#bout').value=brake.value+'%'}
 power.oninput=brake.oninput=hud;
 document.querySelector('#run').onclick=()=>{running=!running;if(running&&+power.value===0)power.value=35;document.querySelector('#run').textContent=running?'إيقاف':'تشغيل';status.textContent=running?'القطار يتحرك — القاطرة والعربات متصلة.':'تم إيقاف الحركة.';last=performance.now();hud()};
-document.querySelector('#reset').onclick=()=>{speed=0;travel=0;running=false;train.position.z=0;power.value=0;brake.value=0;discipline=100;hornUsed=false;activeRailEvent=null;eventCursor=0;eventAlert.style.display='none';document.querySelector('#run').textContent='تشغيل';status.textContent='عاد القطار إلى نقطة البداية.';hud()};
+document.querySelector('#reset').onclick=()=>{speed=0;travel=0;running=false;train.position.z=0;power.value=0;brake.value=0;discipline=100;hornUsed=false;activeRailEvent=null;eventCursor=0;eventStopSince=null;eventAlert.style.display='none';document.querySelector('#run').textContent='تشغيل';status.textContent='عاد القطار إلى نقطة البداية.';hud()};
 document.querySelector('#viewBtn').onclick=()=>{viewMode=(viewMode+1)%3;status.textContent=['كاميرا جانبية','كاميرا خلفية','منظور السائق التجريبي'][viewMode]};
 document.querySelector('#horn').onclick=()=>{hornUsed=true;try{const a=new AudioContext(),o=a.createOscillator(),v=a.createGain();o.type='sawtooth';o.frequency.value=190;v.gain.value=.09;o.connect(v).connect(a.destination);o.start();o.stop(a.currentTime+.75)}catch(e){status.textContent='الصوت غير متاح'}};
 function animate(t){requestAnimationFrame(animate);const dt=Math.min((t-last)/1000,.05);last=t;
