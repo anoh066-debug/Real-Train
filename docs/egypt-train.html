@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#101820"><title>محاكي القطار المصري | Real Train</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#17232a;color:#fff;font-family:Tahoma,Arial,sans-serif}#view{position:fixed;inset:0}canvas{display:block}
-.hud{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:10px;pointer-events:none}.top,.bottom{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.panel{background:#101820df;border:1px solid #b99a61;border-radius:12px;padding:9px 12px;backdrop-filter:blur(5px)}h1{font-size:16px;margin:0 0 4px;color:#f4d59b}.small{font-size:10px;color:#c8d0d3}.stats{display:flex;gap:12px}.stat{text-align:center;min-width:54px}.stat b{display:block;font-size:21px;color:#f2d08c}.stat small{font-size:10px;color:#ccd4d6}.bottom{align-items:end;pointer-events:auto}.controls{width:min(440px,100%);background:#101820e8;border:1px solid #64747c;border-radius:13px;padding:10px}.fleet{display:flex;gap:6px;align-items:center;margin-bottom:8px}.fleet label{font-size:11px;color:#ead9b7;white-space:nowrap}.fleet select{min-width:0;flex:1;background:#172630;color:#fff;border:1px solid #b99a61;border-radius:8px;padding:8px;font:inherit}.controls label{display:flex;justify-content:space-between;font-size:12px;margin:4px 0}input{width:100%;accent-color:#d9ad62}button{border:1px solid #b99a61;border-radius:10px;padding:11px 12px;background:#263b46;color:white;font-weight:bold}button.primary{background:#c69a52;color:#17232a}.buttons{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.hint{font-size:11px;line-height:1.5;color:#ead9b7;margin-top:6px}@media(max-width:520px){.hud{padding:7px}.panel{padding:7px}.top{align-items:flex-start}.stats{gap:4px}.stat{min-width:43px}.stat b{font-size:18px}.bottom{flex-direction:column-reverse}.controls{width:100%;padding:7px}.buttons{width:100%;justify-content:stretch}.buttons button{flex:1;padding:9px 5px}.small{display:none}}
+.hud{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:10px;pointer-events:none}.top,.bottom{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.panel{background:#101820df;border:1px solid #b99a61;border-radius:12px;padding:9px 12px;backdrop-filter:blur(5px)}h1{font-size:16px;margin:0 0 4px;color:#f4d59b}.small{font-size:10px;color:#c8d0d3}.stats{display:flex;gap:12px}.stat{text-align:center;min-width:54px}.stat b{display:block;font-size:21px;color:#f2d08c}.stat small{font-size:10px;color:#ccd4d6}.bottom{align-items:end;pointer-events:auto}.controls{width:min(440px,100%);background:#101820e8;border:1px solid #64747c;border-radius:13px;padding:10px}.fleet{display:none!important}.fleet label{font-size:11px;color:#ead9b7;white-space:nowrap}.fleet select{min-width:0;flex:1;background:#172630;color:#fff;border:1px solid #b99a61;border-radius:8px;padding:8px;font:inherit}.controls label{display:flex;justify-content:space-between;font-size:12px;margin:4px 0}input{width:100%;accent-color:#d9ad62}button{border:1px solid #b99a61;border-radius:10px;padding:11px 12px;background:#263b46;color:white;font-weight:bold}button.primary{background:#c69a52;color:#17232a}.buttons{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}#railMapOpen{display:none}.hint{font-size:11px;line-height:1.5;color:#ead9b7;margin-top:6px}@media(max-width:520px){.hud{padding:7px}.panel{padding:7px}.top{align-items:flex-start}.stats{gap:4px}.stat{min-width:43px}.stat b{font-size:18px}.bottom{flex-direction:column-reverse}.controls{width:100%;padding:7px}.buttons{width:100%;justify-content:stretch}.buttons button{flex:1;padding:9px 5px}.small{display:none}}
 
 /* Original Henschel model preview */
 .model-modal{position:fixed;inset:0;z-index:20;background:#071018f2;display:none;flex-direction:column;padding:10px;gap:8px}
@@ -26,7 +26,7 @@
    <label>فرامل القطار <output id="bout">0%</output></label><input id="brake" type="range" min="0" max="100" value="0">
    <div class="hint" id="status">ارفع قوة الجر ثم اضغط تشغيل. ستتحرك القاطرة والعربات المتصلة معًا.</div>
   </div>
-  <div class="buttons"><button id="railMapOpen">خريطة السكة</button><button id="henschelPreview">هنشل الأصلي 3D</button><button class="primary" id="run">تشغيل</button><button id="viewBtn">تغيير الكاميرا</button><button id="horn">الزمور</button><button id="reset">إعادة</button></div>
+  <div class="buttons"><button id="homeBtn">القائمة الرئيسية</button><button id="henschelPreview">هنشل الأصلي 3D</button><button class="primary" id="run">تشغيل</button><button id="viewBtn">تغيير الكاميرا</button><button id="horn">الزمور</button><button id="reset">إعادة</button></div>
  </div>
 </div>
 <div class="model-modal" id="modelModal" aria-hidden="true">
@@ -145,18 +145,24 @@ function loadHenschelOnTrack(target){
  if(henschelAsset){apply(henschelAsset);return}
  gltfLoader.load('./Component_1.glb',g=>{henschelAsset=g.scene;apply(henschelAsset)},undefined,err=>{console.error(err);status.textContent='تعذر تحميل ملف هنشل؛ تحقق من اتصال الإنترنت.'});
 }
+const launchParams=new URLSearchParams(location.search);
+const requestedLoco=launchParams.get('loco');
+const validLocos=['classic66','henschel','general','khanafes','canadian','es30aci'];
+if(validLocos.includes(requestedLoco))document.querySelector('#locoType').value=requestedLoco;
+const requestedCars=Math.max(1,Math.min(10,Number(launchParams.get('cars'))||5));
+document.querySelector('#homeBtn').onclick=()=>{location.href='index.html'};
 let loco=makeLocomotive(document.querySelector('#locoType').value);train.add(loco);
 if(document.querySelector('#locoType').value==='henschel')loadHenschelOnTrack(loco);
 document.querySelector('#locoType').addEventListener('change',e=>{train.remove(loco);wheels.length=0;loco=makeLocomotive(e.target.value);train.add(loco);if(e.target.value==='henschel')loadHenschelOnTrack(loco);else status.textContent='تم تغيير القاطرة إلى '+e.target.selectedOptions[0].text+' — نموذج ثلاثي الأبعاد أولي.';});
 const coaches=[];
-for(let n=0;n<5;n++){const c=new THREE.Group(),z=6+n*9.6;cube(c,2.85,2.35,8.8,0,2.05,0,blue);cube(c,2.9,.22,8.9,0,3.34,0,roof);cube(c,2.88,.28,8.75,0,.82,0,cream);
+for(let n=0;n<requestedCars;n++){const c=new THREE.Group(),z=6+n*9.6;cube(c,2.85,2.35,8.8,0,2.05,0,blue);cube(c,2.9,.22,8.9,0,3.34,0,roof);cube(c,2.88,.28,8.75,0,.82,0,cream);
  for(const side of [-1,1]){cube(c,.05,.12,8.1,side*1.44,1.03,0,cream);for(let j=0;j<7;j++){cube(c,.045,.86,.78,side*1.46,2.38,-3.35+j*1.12,glass);cube(c,.06,.08,.84,side*1.49,2.38,-3.35+j*1.12,cream)}}
  cube(c,2.1,.75,.07,0,2.4,-4.43,blueLight);cube(c,2.1,.75,.07,0,2.4,4.43,blueLight);
  for(const zz of [-3.0,3.0])addWheelPair(c,zz);
  c.position.z=z;train.add(c);coaches.push(c);
 }
 function coupler(z){cyl(train,.11,.8,0,.78,z,metal);cube(train,.34,.14,.8,0,.78,z,black)}
-for(let i=0;i<5;i++)coupler(4.7+i*9.6);
+for(let i=0;i<requestedCars;i++)coupler(4.7+i*9.6);
 train.position.set(0,0,0);
 
 /* Live railway network map: Cairo–Alexandria corridor from OpenStreetMap Overpass */
