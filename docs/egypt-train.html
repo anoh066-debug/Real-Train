@@ -130,6 +130,39 @@ button.primary{background:linear-gradient(120deg,#ff9d43,#ffd078);border-color:#
  .levers-row .lever-control input[type=range]{height:108px;min-height:108px;width:36px}
  .levers-row .lever-scale{font-size:8px}
 }
+/* Mobile cab redesign: driver view first, compact controls, industrial finish */
+@media(max-width:520px){
+  html,body{background:#08151d}
+  .hud{padding:7px;background:linear-gradient(180deg,#07131dcc 0%,transparent 22%,transparent 62%,#07131d55 100%)}
+  .top{gap:6px;align-items:flex-start}
+  .top>.panel:first-child{max-width:31%;padding:7px 8px;background:#101f29eF;border:1px solid #66818c;border-radius:10px}
+  .top>.panel:first-child h1{font-size:11px;color:#f0d29a}
+  .stats{background:#101f29eF;border:1px solid #66818c;box-shadow:0 4px 16px #0008;padding:7px 5px;gap:2px}
+  .stat b{font-size:19px;color:#f4bd68}
+  .stat small{font-size:9px;color:#d2e0e4}
+  .bottom{left:7px;right:7px;bottom:7px;max-height:40vh;gap:5px;overflow-y:auto;scrollbar-width:thin}
+  .buttons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+  .buttons button{min-height:34px;padding:7px 3px;font-size:10px;border-radius:8px;white-space:normal}
+  .controls{padding:6px 8px;background:linear-gradient(155deg,#182b35f5,#08151df7);border:1px solid #718791;border-radius:12px;box-shadow:0 5px 20px #0009}
+  .levers-row{gap:7px}
+  .levers-row .lever-control{padding:5px 4px;margin:2px 0;background:linear-gradient(180deg,#263b45,#101d25);border-color:#607984}
+  .levers-row .lever-control label{font-size:10px;margin-bottom:2px;color:#f4e4c4}
+  .levers-row .lever-control output{font-size:11px;padding:2px 7px}
+  .levers-row .lever-control input[type=range]{height:88px;min-height:88px;width:34px;margin:2px auto}
+  .levers-row .lever-scale{font-size:8px;gap:3px}
+  .air-gauge{margin:3px 0;padding:4px 7px}
+  .air-gauge-head{font-size:9px}
+  .air-track{height:5px;margin:3px 0 1px}
+  .controls>label,.controls>input#volume{display:none}
+  .controls>.small,.controls .hint{display:none}
+  .event-alert{top:60px}
+}
+@media(max-width:380px){
+  .bottom{max-height:42vh}
+  .buttons button{font-size:9px;min-height:32px}
+  .levers-row .lever-control input[type=range]{height:78px;min-height:78px}
+}
+
 </style></head><body><div id="view"></div>
 <div class="event-alert" id="eventAlert"><strong id="eventTitle">استعد للرحلة</strong><span id="eventDetail">راقب الإشارات والمحطات</span><em id="eventScore">نقاط الانضباط: 100</em></div>\n<div class="hud">
  <div class="top">
@@ -493,7 +526,7 @@ async function loadRailMap(){
 if(typeof ResizeObserver!=='undefined')new ResizeObserver(resizeRailMap).observe(railMapCanvas);
 
 
-let speed=0,travel=0,running=false,viewMode=1,last=performance.now(),brakeAirPressure=0;
+let speed=0,travel=0,running=false,viewMode=2,last=performance.now(),brakeAirPressure=0;
 // Real recordings: a German diesel shunter engine and CC0 rail-wheel clatter recorded inside a train. Not Egyptian Henschel recordings.
 const audioBase='https://commons.wikimedia.org/wiki/Special:Redirect/file/';
 const engineAudio=new Audio(audioBase+'WWS_Kleinlokomotive8211motor.ogg');
