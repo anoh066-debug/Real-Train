@@ -34,9 +34,10 @@
  <div class="model-frame"><iframe title="Henschel AA22T 3D model by Omar Adel" allow="autoplay; fullscreen; xr-spatial-tracking" allowfullscreen loading="lazy" src="https://sketchfab.com/models/5b34df459c544e3caf39ea134539c3af/embed?autostart=1&ui_controls=1&ui_infos=0"></iframe></div>
  <div class="model-note">تقدر تلف النموذج وتقرّب وتبعّد لمشاهدة تفاصيل الجرار. دي معاينة مستقلة للنموذج الأصلي؛ لم يتم دمجه بعد كجرار قابل للقيادة مع العربات لأن ملف التنزيل وإذن إعادة الاستخدام غير مؤكدين.</div>
 </div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 const modelModal=document.querySelector('#modelModal');
 document.querySelector('#henschelPreview').onclick=()=>{modelModal.classList.add('open');modelModal.setAttribute('aria-hidden','false')};
 document.querySelector('#closeModel').onclick=()=>{modelModal.classList.remove('open');modelModal.setAttribute('aria-hidden','true')};
@@ -115,6 +116,7 @@ function makeLocomotive(type='classic66'){
  if(type==='canadian'){cube(g,2.7,.55,.7,0,2.55,-L*.46,body)}
  return g
 }
+const status=document.querySelector('#status');
 const gltfLoader=new GLTFLoader();
 let henschelAsset=null;
 function fitHenschelModel(source){
@@ -152,7 +154,7 @@ function coupler(z){cyl(train,.11,.8,0,.78,z,metal);cube(train,.34,.14,.8,0,.78,
 for(let i=0;i<5;i++)coupler(4.7+i*9.6);
 train.position.set(0,0,0);
 let speed=0,travel=0,running=false,viewMode=2,last=performance.now();
-const power=document.querySelector('#power'),brake=document.querySelector('#brake'),status=document.querySelector('#status');
+const power=document.querySelector('#power'),brake=document.querySelector('#brake');
 function hud(){document.querySelector('#speed').textContent=Math.round(speed);document.querySelector('#powerText').textContent=power.value+'%';document.querySelector('#brakeText').textContent=brake.value+'%';document.querySelector('#pout').value=power.value+'%';document.querySelector('#bout').value=brake.value+'%'}
 power.oninput=brake.oninput=hud;
 document.querySelector('#run').onclick=()=>{running=!running;if(running&&+power.value===0)power.value=35;document.querySelector('#run').textContent=running?'إيقاف':'تشغيل';status.textContent=running?'القطار يتحرك — القاطرة والعربات متصلة.':'تم إيقاف الحركة.';last=performance.now();hud()};
