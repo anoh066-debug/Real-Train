@@ -63,13 +63,21 @@ button.primary{background:linear-gradient(120deg,#ff9d43,#ffd078);border-color:#
    <label>فرامل القطار <output id="bout">0%</output></label><input id="brake" type="range" min="0" max="100" value="0">
    <div class="hint" id="status">ارفع قوة الجر ثم اضغط تشغيل. ستتحرك القاطرة والعربات المتصلة معًا.</div>
   </div>
-  <div class="buttons"><button id="homeBtn">القائمة الرئيسية</button><button id="henschelPreview">هنشل الأصلي 3D</button><button class="primary" id="run">تشغيل</button><button id="viewBtn">تغيير الكاميرا</button><button id="horn">الزمور</button><button id="soundBtn">تشغيل الصوت</button><button id="reset">إعادة</button></div>
+  <div class="buttons"><button id="homeBtn">القائمة الرئيسية</button><button id="henschelPreview">هنشل الأصلي 3D</button><button class="primary" id="run">تشغيل</button><button id="viewBtn">تغيير الكاميرا</button><button id="photoRefsBtn">صور هنشل الحقيقية</button><button id="horn" disabled title="سيُفعّل بعد إضافة تسجيل حقيقي مرخّص">الزمور قيد التجهيز</button><button id="reset">إعادة</button></div>
  </div>
 </div>
 <div class="model-modal" id="modelModal" aria-hidden="true">
  <div class="model-head"><div><h1 style="margin:0;color:#f4d59b">جرار هنشل AA22T المصري – النموذج الأصلي</h1><div class="small">معاينة ثلاثية الأبعاد من تصميم Omar Adel</div></div><button id="closeModel">رجوع للعبة</button></div>
  <div class="model-frame"><iframe title="Henschel AA22T 3D model by Omar Adel" allow="autoplay; fullscreen; xr-spatial-tracking" allowfullscreen loading="lazy" src="https://sketchfab.com/models/5b34df459c544e3caf39ea134539c3af/embed?autostart=1&ui_controls=1&ui_infos=0"></iframe></div>
  <div class="model-note">تقدر تلف النموذج وتقرّب وتبعّد لمشاهدة تفاصيل الجرار. دي معاينة مستقلة للنموذج الأصلي؛ لم يتم دمجه بعد كجرار قابل للقيادة مع العربات لأن ملف التنزيل وإذن إعادة الاستخدام غير مؤكدين.</div>
+</div>
+<div class="model-modal" id="photoRefsModal" aria-hidden="true">
+ <div class="model-head"><div><h1 style="margin:0;color:#f4d59b">مراجع فوتوغرافية حقيقية – هنشل AA22T المصري</h1><div class="small">صور حقيقية مرخّصة نستخدمها مرجعًا لبناء نموذج الجرار</div></div><button id="photoRefsClose">رجوع للعبة</button></div>
+ <div style="flex:1;min-height:0;overflow:auto;padding:10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;background:#111b22">
+  <figure style="margin:0;background:#202d35;padding:8px;border-radius:10px"><img src="https://upload.wikimedia.org/wikipedia/commons/9/95/Egyptian_Henschel_AA22T_Locomotive_R01.jpg" alt="جرار هنشل AA22T المصري" style="width:100%;height:auto;display:block;border-radius:7px"><figcaption style="color:#fff;font-size:12px;margin-top:7px">هنشل AA22T – تصوير Marc Ryckaert، 2018. <a style="color:#f4d59b" href="https://commons.wikimedia.org/wiki/File:Egyptian_Henschel_AA22T_Locomotive_R01.jpg" target="_blank" rel="noopener">المصدر والترخيص CC BY-SA 4.0</a></figcaption></figure>
+  <figure style="margin:0;background:#202d35;padding:8px;border-radius:10px"><img src="https://upload.wikimedia.org/wikipedia/commons/9/97/AA22T-3112.jpg" alt="جرار هنشل 3112 في محطة إدفو" style="width:100%;height:auto;display:block;border-radius:7px"><figcaption style="color:#fff;font-size:12px;margin-top:7px">الجرار 3112 بمحطة إدفو – تصوير Matthias-Tf، 2023. <a style="color:#f4d59b" href="https://commons.wikimedia.org/wiki/File:AA22T-3112.jpg" target="_blank" rel="noopener">المصدر والترخيص CC BY-SA 4.0</a></figcaption></figure>
+  <div style="color:#dce6eb;font-size:13px;line-height:1.7;grid-column:1/-1">هذه الصور مراجع بصرية حقيقية وليست نموذجًا ثلاثي الأبعاد قابلًا للقيادة. استخدامها هنا لا يعني أن صورة مسطحة تحولت إلى جرار متحرك. سنستخدمها لتحديد شكل المقدمة والجوانب والنوافذ والخطوط والألوان عند إعادة بناء النموذج.</div>
+ </div>
 </div>
 <div class="model-modal" id="railMapModal" aria-hidden="true">
  <div class="model-head"><div><h1 style="margin:0;color:#f4d59b">خريطة خطوط ومحطات السكك – القاهرة والإسكندرية</h1><div class="small" id="railMapStatus">جاري تحميل بيانات OpenStreetMap...</div></div><button id="railMapClose">رجوع للعبة</button></div>
@@ -373,12 +381,12 @@ if(typeof ResizeObserver!=='undefined')new ResizeObserver(resizeRailMap).observe
 
 
 let speed=0,travel=0,running=false,viewMode=1,last=performance.now();
-let audioCtx=null,audioMaster=null,engineOsc=null,engineGain=null,railNoiseGain=null,railNoiseSource=null,audioEnabled=false,lastClack=0;
-function initTrainAudio(){if(audioCtx)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audioCtx=new AC();audioMaster=audioCtx.createGain();audioMaster.gain.value=.0001;audioMaster.connect(audioCtx.destination);engineOsc=audioCtx.createOscillator();engineOsc.type='sawtooth';engineOsc.frequency.value=42;engineGain=audioCtx.createGain();engineGain.gain.value=.025;const low=audioCtx.createBiquadFilter();low.type='lowpass';low.frequency.value=150;engineOsc.connect(low).connect(engineGain).connect(audioMaster);engineOsc.start();const n=Math.floor(audioCtx.sampleRate*2),buf=audioCtx.createBuffer(1,n,audioCtx.sampleRate),data=buf.getChannelData(0);for(let i=0;i<n;i++)data[i]=(Math.random()*2-1)*.22;railNoiseSource=audioCtx.createBufferSource();railNoiseSource.buffer=buf;railNoiseSource.loop=true;const filter=audioCtx.createBiquadFilter();filter.type='lowpass';filter.frequency.value=420;railNoiseGain=audioCtx.createGain();railNoiseGain.gain.value=.0001;railNoiseSource.connect(filter).connect(railNoiseGain).connect(audioMaster);railNoiseSource.start();}
-function setTrainAudio(on){initTrainAudio();if(!audioCtx)return;audioCtx.resume();audioEnabled=on;audioMaster.gain.setTargetAtTime(on ? 0.72 : 0.0001,audioCtx.currentTime,.18);document.querySelector('#soundBtn').textContent=on?'الصوت: يعمل':'تشغيل الصوت';}
-function playCrossingBell(){if(!audioCtx||!audioEnabled)return;[880,660,880].forEach((hz,i)=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=hz;g.gain.setValueAtTime(.0001,audioCtx.currentTime+i*.22);g.gain.exponentialRampToValueAtTime(.12,audioCtx.currentTime+i*.22+.02);g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+i*.22+.19);o.connect(g).connect(audioMaster);o.start(audioCtx.currentTime+i*.22);o.stop(audioCtx.currentTime+i*.22+.2)});}
-function playHorn(){initTrainAudio();if(!audioCtx)return;audioCtx.resume();const now=audioCtx.currentTime;[146,220,294].forEach(hz=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sawtooth';o.frequency.value=hz;g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(.16,now+.06);g.gain.setTargetAtTime(.0001,now+.72,.12);o.connect(g).connect(audioMaster);o.start(now);o.stop(now+1.15)});}
-function updateTrainAudio(){if(!audioCtx||!audioEnabled)return;const now=audioCtx.currentTime,moving=running&&speed>1;engineOsc.frequency.setTargetAtTime(38+speed*1.15,now,.12);engineGain.gain.setTargetAtTime(moving ? .045 : .012,now,.2);railNoiseGain.gain.setTargetAtTime(moving ? Math.min(.16,.025+speed*.0015) : .0001,now,.15);if(moving&&now-lastClack>Math.max(.19,.72-speed*.006)){lastClack=now;const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='triangle';o.frequency.setValueAtTime(95+Math.min(speed,90)*.7,now);o.frequency.exponentialRampToValueAtTime(42,now+.09);g.gain.setValueAtTime(.11,now);g.gain.exponentialRampToValueAtTime(.0001,now+.13);o.connect(g).connect(audioMaster);o.start(now);o.stop(now+.14);}}
+// Realistic audio recordings are not integrated yet. Synthetic tones/noise were removed.
+function initTrainAudio(){}
+function setTrainAudio(){}
+function playCrossingBell(){}
+function playHorn(){}
+function updateTrainAudio(){}
 const eventAlert=document.querySelector('#eventAlert'),eventTitle=document.querySelector('#eventTitle'),eventDetail=document.querySelector('#eventDetail'),eventScore=document.querySelector('#eventScore');
 let discipline=100,hornUsed=false,activeRailEvent=null,eventCursor=0,eventStopSince=null;
 const railEvents=[
@@ -421,7 +429,7 @@ power.oninput=brake.oninput=hud;
 document.querySelector('#run').onclick=()=>{running=!running;if(running&&+power.value===0)power.value=35;document.querySelector('#run').textContent=running?'إيقاف':'تشغيل';status.textContent=running?'القطار يتحرك — القاطرة والعربات متصلة.':'تم إيقاف الحركة.';last=performance.now();hud()};
 document.querySelector('#reset').onclick=()=>{speed=0;travel=0;running=false;train.position.z=0;power.value=0;brake.value=0;discipline=100;hornUsed=false;activeRailEvent=null;eventCursor=0;eventStopSince=null;eventAlert.style.display='none';document.querySelector('#run').textContent='تشغيل';status.textContent='عاد القطار إلى نقطة البداية.';hud()};
 document.querySelector('#viewBtn').onclick=()=>{viewMode=(viewMode+1)%3;status.textContent=['كاميرا جانبية','كاميرا خلفية','منظور السائق التجريبي'][viewMode]};
-document.querySelector('#horn').onclick=()=>{hornUsed=true;playHorn()};document.querySelector('#soundBtn').onclick=()=>setTrainAudio(!audioEnabled);
+document.querySelector('#photoRefsBtn').onclick=()=>document.querySelector('#photoRefsModal').classList.add('show');document.querySelector('#photoRefsClose').onclick=()=>document.querySelector('#photoRefsModal').classList.remove('show');document.querySelector('#horn').onclick=()=>{hornUsed=true;status.textContent='الزمور الحقيقي قيد التجهيز — لن نستخدم صوتًا إلكترونيًا بديلًا'};
 function animate(t){requestAnimationFrame(animate);const dt=Math.min((t-last)/1000,.05);last=t;
  if(running){let p=+power.value/100,b=+brake.value/100;speed=THREE.MathUtils.clamp(speed+(p*1.15-b*2.4-.025)*dt*3.6,0,120);if(speed<.08)speed=0;const move=speed*dt/3.6;travel+=move;train.position.z-=move;for(const w of wheels)w.rotation.x+=move/.48;updateRailEvents();
  // Keep the trackside world fixed. Recycle each object only after the train passes it.
