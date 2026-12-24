@@ -957,31 +957,32 @@ if(missionParams.get('autoAccept')==='1'){
  missionAccepted=true;missionBoard.style.display='none';
  status.textContent='تم استلام المهمة بنجاح. اضغط زر التشغيل لبدء الرحلة.';
 }
-document.querySelector('#acceptMission').addEventListener('click',()=>{
- const acceptButton=document.querySelector('#acceptMission');
- const chosenLoco=document.querySelector('#missionLoco').value;
- const chosenCars=document.querySelector('#missionCars').value;
- const params=new URLSearchParams(location.search);
- const oldLoco=params.get('loco')||document.querySelector('#locoType').value||'henschel';
- const oldCars=params.get('cars')||'5';
- acceptButton.disabled=true;
- acceptButton.textContent='جارٍ تجهيز القطار...';
- if(chosenLoco!==oldLoco||chosenCars!==oldCars){
-  params.set('loco',chosenLoco);params.set('cars',chosenCars);
-  params.set('mission','shebin-training');
-  params.set('autoAccept','1');
-  params.set('v','74');
-  location.replace(location.pathname+'?'+params.toString()+location.hash);
-  return;
+const acceptMissionButton=document.querySelector('#acceptMission');
+acceptMissionButton.onclick=()=>{
+ try{
+  const chosenLoco=document.querySelector('#missionLoco').value;
+  const chosenCars=document.querySelector('#missionCars').value;
+  const locoSelect=document.querySelector('#locoType');
+  if(!locoSelect) throw new Error('loco selector missing');
+  // Apply the selected locomotive immediately without a page reload.
+  if(locoSelect.value!==chosenLoco){
+   locoSelect.value=chosenLoco;
+   locoSelect.dispatchEvent(new Event('change',{bubbles:true}));
+  }
+  missionAccepted=true;missionCompleted=false;missionPaid=false;
+  missionBoard.style.display='none';
+  document.querySelector('#run').disabled=false;
+  document.querySelector('#run').textContent='تشغيل';
+  status.textContent='تم استلام المهمة بنجاح — الجرار: '+document.querySelector('#missionLoco').selectedOptions[0].text+' — العربات المطلوبة: '+chosenCars+'. اضغط تشغيل لبدء القيادة.';
+  acceptMissionButton.disabled=false;
+  acceptMissionButton.textContent='استلام المهمة وبدء القيادة';
+ }catch(error){
+  console.error('Mission acceptance failed:',error);
+  acceptMissionButton.disabled=false;
+  acceptMissionButton.textContent='حصل خطأ — اضغط للمحاولة مرة أخرى';
+  status.textContent='تعذر استلام المهمة: '+error.message;
  }
- missionAccepted=true;missionCompleted=false;missionPaid=false;
- missionBoard.style.display='none';
- status.textContent='تم استلام المهمة بنجاح. اضغط تشغيل لبدء القيادة.';
- document.querySelector('#run').disabled=false;
- document.querySelector('#run').textContent='تشغيل';
- acceptButton.disabled=false;
- acceptButton.textContent='استلام المهمة وبدء القيادة';
-});
+};
 function finishMission(){
  if(missionCompleted)return;missionCompleted=true;running=false;power.value=0;brake.value=100;
  const earned=Math.round(250*Math.max(0,discipline)/100);
