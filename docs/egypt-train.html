@@ -505,7 +505,7 @@ function loadHenschelOnTrack(target){
  gltfLoader.load('./Component_1.glb',g=>{henschelAsset=g.scene;apply(henschelAsset)},undefined,err=>{console.error(err);status.textContent='تعذر تحميل ملف هنشل؛ تحقق من اتصال الإنترنت.'});
 }
 const launchParams=new URLSearchParams(location.search);
-const requestedLoco=launchParams.get('loco');
+const requestedLoco=launchParams.get('loco')||'henschel';
 const validLocos=['classic66','henschel','general','khanafes','canadian','es30aci'];
 if(validLocos.includes(requestedLoco))document.querySelector('#locoType').value=requestedLoco;
 const requestedCars=Math.max(1,Math.min(10,Number(launchParams.get('cars'))||5));
