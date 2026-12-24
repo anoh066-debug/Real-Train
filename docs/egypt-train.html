@@ -214,6 +214,102 @@ button.primary{background:linear-gradient(120deg,#ff9d43,#ffd078);border-color:#
  .switch-btn i{width:46px;height:46px}
 }
 
+
+/* VISUAL REDESIGN 59 — modern industrial Egyptian rail simulator */
+:root{color-scheme:dark}
+html,body{background:#080d12;color:#eaf0f4}
+#view:after{background:linear-gradient(180deg,rgba(3,8,13,.52),transparent 22%,transparent 66%,rgba(3,8,13,.5)),radial-gradient(ellipse at center,transparent 42%,rgba(0,0,0,.34) 100%)}
+.sim-ui{font-family:system-ui,Tahoma,Arial,sans-serif;text-shadow:0 1px 3px #000}
+.route-card,.journey-card,.station-card,.speed-card,.switch-panel,.lever-console{
+ background:linear-gradient(145deg,rgba(9,16,23,.96),rgba(19,29,38,.91));
+ border:1px solid rgba(179,196,207,.25);
+ border-radius:15px;
+ box-shadow:0 12px 32px rgba(0,0,0,.48),inset 0 1px rgba(255,255,255,.08);
+ backdrop-filter:blur(16px) saturate(130%);
+}
+.route-card,.journey-card{border-top:2px solid #e4a83e}
+.route-head{color:#f2b84b;letter-spacing:.4px}
+.live-dot{box-shadow:0 0 13px #30e58d}
+.route-card strong,.station-card strong{color:#f5f7f8;letter-spacing:.2px}
+.route-card small,.journey-card small,.station-card small,.station-card span{color:#9eabb5}
+.journey-card strong{color:#f3b94f;letter-spacing:.7px}
+.journey-card span b{color:#fff;font-size:25px;text-shadow:0 0 16px #f2b94b66}
+.sim-top-actions button{
+ border:1px solid #52616c;border-radius:12px;
+ background:linear-gradient(180deg,#27343d,#101820 70%);
+ color:#eaf0f4;box-shadow:0 5px 0 #05090c,0 10px 20px #0009;
+ letter-spacing:.2px
+}
+.sim-top-actions .sim-action-btn{color:#f5c66a}
+.sim-top-actions .sim-icon-btn{color:#ffcc65}
+.station-card{border-right:3px solid #e0a53d}
+.speed-card{
+ border:2px solid #d7a84e;
+ background:radial-gradient(circle at 50% 40%,#273746 0,#101923 68%,#080e14 100%);
+ box-shadow:0 0 0 4px #080d1288,0 12px 32px #000b,inset 0 0 24px #f2bd4c12;
+}
+.speed-title,.speed-limit{color:#aebbc5}
+.speed-value{color:#fff;text-shadow:0 0 22px #f2bd4c55}
+.speed-track{height:9px;background:#34414a;border:1px solid #53616a}
+.speed-track i{background:linear-gradient(90deg,#20c98a,#f0bd52);box-shadow:0 0 12px #28d99a}
+.signal-card{background:#0a1219ed;border:1px solid #47545d;border-radius:11px}
+.signal-lamp{width:12px;height:12px}
+.signal-lamp.red{background:#e34b4b;box-shadow:0 0 8px #e34b4b66}
+.signal-lamp.yellow{background:#e9b43f;box-shadow:0 0 8px #e9b43f55}
+.signal-lamp.green.active{background:#2bd68b;box-shadow:0 0 12px #2bd68b}
+.switch-panel{border-top:2px solid #dca644}
+.switch-btn{color:#dce5eb;font-size:10px;letter-spacing:.2px}
+.switch-btn i{
+ width:45px;height:45px;border:1px solid #71808a;
+ background:linear-gradient(145deg,#d9e0e4,#82919a 48%,#3b4a53);
+ color:#111b22;box-shadow:inset 0 2px 4px #fff9,0 5px 10px #000b;
+}
+.switch-btn.danger i{background:linear-gradient(145deg,#ffb7a9,#d64b42 60%,#6c171b);color:#fff}
+.switch-btn span{color:#e3e9ed}
+.switch-btn:active i{filter:brightness(1.25);transform:scale(.93)}
+.lever-console{border-top:2px solid #dca644}
+.lever-control{background:linear-gradient(180deg,#202d36,#0a1117);border:1px solid #465660;border-radius:12px}
+.lever-control label{color:#f0f3f4}
+.lever-control output{color:#f4c15d;background:#090f14;border:1px solid #46545d;border-radius:6px}
+.lever-control input[type=range]{accent-color:#e8b34e}
+.brake-lever input[type=range]{accent-color:#e45c58}
+.air-gauge{background:#070d12;border:1px solid #3c4a53}
+.air-gauge-head{color:#c6d2d9}
+.air-gauge-head b{color:#f2bd56}
+.air-track{background:#26343d}
+.air-track i{background:linear-gradient(90deg,#28b8c7,#e9b34c);box-shadow:0 0 10px #24b9c8}
+.sim-bottom-left,.sim-bottom-center{background:rgba(7,14,19,.94);border:1px solid #52616a;border-radius:12px;box-shadow:0 8px 22px #000a}
+.sim-bottom-left{border-left:3px solid #2bd68b}
+.sim-bottom-left strong{color:#2bd68b}
+.sim-bottom-center{border-bottom:2px solid #dca644}
+.sim-bottom-center span{color:#f2bd56}
+.event-alert{background:linear-gradient(135deg,#111b23f5,#070d13f5);border:1px solid #dca644;box-shadow:0 14px 40px #000b;border-radius:15px;color:#f3f5f6}
+.event-alert strong{color:#f3bd56}
+.model-modal{background:#05090ef7}
+.model-head h1{color:#f4c15e!important}
+.model-frame{border:1px solid #b98b3d;border-radius:14px}
+button{font-family:inherit}
+@media(max-width:700px){
+ .sim-top{top:8px;left:8px;right:8px}
+ .journey-card{border-radius:12px;padding:7px 9px}
+ .journey-card span b{font-size:19px}
+ .sim-top-actions button{height:40px;border-radius:10px}
+ .sim-right{right:7px}
+ .switch-panel{padding:7px 4px;gap:7px 3px}
+ .switch-btn i{width:32px;height:32px}
+ .switch-btn span{font-size:8px}
+ .lever-console{padding:6px}
+ .sim-left{left:7px}
+ .station-card{border-right-width:2px}
+ .speed-card{border-width:2px}
+ .sim-bottom-center{bottom:8px}
+}
+@media(max-width:380px){
+ .sim-right{width:116px}
+ .sim-left{width:91px}
+ .switch-btn i{width:28px;height:28px}
+}
+
 </style></head><body><div id="view"></div>
 <div class="event-alert" id="eventAlert"><strong id="eventTitle">استعد للرحلة</strong><span id="eventDetail">راقب الإشارات والمحطات</span><em id="eventScore">نقاط الانضباط: 100</em></div>\n<div class="sim-ui">
  <div class="sim-top">
