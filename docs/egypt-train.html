@@ -390,7 +390,7 @@ button{font-family:inherit}
 #landscapePrompt .inner{max-width:360px;border:1px solid #d7a84e;border-radius:20px;padding:24px;background:#0d1924}
 #landscapePrompt .rotate-icon{font-size:54px;display:block;margin-bottom:12px}
 #landscapePrompt button{margin-top:16px;background:linear-gradient(120deg,#e6a83e,#f6d58b);color:#18232b}
-@media (orientation:portrait) and (max-width:900px){#landscapePrompt{display:flex}.sim-ui,.event-alert,.model-modal{visibility:hidden}}
+@media (orientation:portrait){#landscapePrompt{display:flex!important;visibility:visible!important}.sim-ui,.event-alert,.model-modal{visibility:hidden!important}body{overflow:hidden}}
 @media (orientation:landscape) and (max-height:520px){.sim-top{top:5px}.sim-left{top:52px;bottom:5px}.sim-right{top:52px;bottom:5px}.switch-panel{padding:5px}.switch-btn i{width:29px;height:29px}.lever-console{padding:5px}.lever-control input[type=range]{height:68px;min-height:68px}}
 </style></head><body><div id="landscapePrompt"><div class="inner"><span class="rotate-icon">📱 ↻</span><h2>لف الموبايل بالعرض</h2><p>محاكي القطار مصمم للعب بوضع الشاشة الأفقي للحصول على رؤية أوسع للقضبان والكابينة.</p><button id="tryLandscape">تدوير الشاشة</button></div></div><div id="view"></div>
 <div class="event-alert" id="eventAlert"><strong id="eventTitle">استعد للرحلة</strong><span id="eventDetail">راقب الإشارات والمحطات</span><em id="eventScore">نقاط الانضباط: 100</em></div>\n<div class="sim-ui">
@@ -453,6 +453,9 @@ document.querySelector('#henschelPreview').onclick=()=>{modelModal.classList.add
 document.querySelector('#closeModel').onclick=()=>{modelModal.classList.remove('open');modelModal.setAttribute('aria-hidden','true')};
 
 
+const landscapePrompt=document.querySelector('#landscapePrompt');
+function syncOrientationPrompt(){const portrait=window.matchMedia('(orientation: portrait)').matches||window.innerHeight>window.innerWidth;if(landscapePrompt)landscapePrompt.style.display=portrait?'flex':'none'}
+window.addEventListener('resize',syncOrientationPrompt);window.addEventListener('orientationchange',()=>setTimeout(syncOrientationPrompt,150));syncOrientationPrompt();
 const landscapeButton=document.querySelector('#tryLandscape');
 if(landscapeButton)landscapeButton.addEventListener('click',async()=>{
  try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape');}
