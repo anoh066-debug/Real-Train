@@ -930,6 +930,11 @@ refreshMissionBalance();
 const missionParams=new URLSearchParams(location.search);
 document.querySelector('#missionLoco').value=missionParams.get('loco')||'henschel';
 document.querySelector('#missionCars').value=missionParams.get('cars')||'5';
+// Restore an accepted assignment after the one required reload for locomotive/consist selection.
+if(missionParams.get('autoAccept')==='1'){
+ missionAccepted=true;missionBoard.style.display='none';
+ status.textContent='تم استلام المهمة بنجاح. اضغط زر التشغيل لبدء الرحلة.';
+}
 document.querySelector('#acceptMission').addEventListener('click',()=>{
  const chosenLoco=document.querySelector('#missionLoco').value;
  const chosenCars=document.querySelector('#missionCars').value;
@@ -939,6 +944,7 @@ document.querySelector('#acceptMission').addEventListener('click',()=>{
  if(chosenLoco!==oldLoco||chosenCars!==oldCars){
   params.set('loco',chosenLoco);params.set('cars',chosenCars);
   params.set('mission','shebin-training');
+  params.set('autoAccept','1');
   location.href=location.pathname+'?'+params.toString();
   return;
  }
@@ -1060,7 +1066,7 @@ addRailEventMarkers();
 const power=document.querySelector('#power'),brake=document.querySelector('#brake');
 function hud(){document.querySelector('#speed').textContent=Math.round(speed);document.querySelector('#powerText').textContent=power.value+'%';document.querySelector('#brakeText').textContent=brake.value+'%';document.querySelector('#pout').value=power.value+'%';document.querySelector('#bout').value=brake.value+'%';const pressure=document.querySelector('#airPressure'),fill=document.querySelector('#airFill');if(pressure)pressure.textContent=brakeAirPressure.toFixed(1)+' bar';if(fill)fill.style.width=(brakeAirPressure/trainPhysics.maxBrakePressureBar*100).toFixed(1)+'%'}
 power.oninput=brake.oninput=hud;document.querySelector('#volume').oninput=setTrainAudio;
-document.querySelector('#run').onclick=()=>{if(!missionAccepted){missionBoard.style.display='flex';return}if(missionCompleted){status.textContent='استلم المهمة من لوحة التكليفات أولًا.';missionBoard.style.display='flex';return}running=!running;if(running)initTrainAudio();if(running&&+power.value===0)power.value=35;document.querySelector('#run').textContent=running?'إيقاف':'تشغيل';status.textContent=running?'القطار يتحرك — القاطرة والعربات متصلة.':'تم إيقاف الحركة.';last=performance.now();hud()};
+document.querySelector('#run').onclick=()=>{if(!missionAccepted){missionBoard.style.display='flex';status.textContent='استلم المهمة أولًا من لوحة التكليفات.';return}if(missionCompleted){status.textContent='استلم المهمة من لوحة التكليفات أولًا.';missionBoard.style.display='flex';return}running=!running;if(running)initTrainAudio();if(running&&+power.value===0)power.value=35;document.querySelector('#run').textContent=running?'إيقاف':'تشغيل';status.textContent=running?'القطار يتحرك — القاطرة والعربات متصلة.':'تم إيقاف الحركة.';last=performance.now();hud()};
 document.querySelector('#reset').onclick=()=>{speed=0;travel=0;running=false;missionAccepted=false;missionCompleted=false;missionPaid=false;missionBoard.style.display='flex';document.querySelector('#acceptMission').textContent='استلام المهمة وبدء القيادة';brakeAirPressure=0;train.position.z=0;power.value=0;brake.value=0;discipline=100;hornUsed=false;activeRailEvent=null;eventCursor=0;eventStopSince=null;stopCrossingBell();eventAlert.style.display='none';document.querySelector('#run').textContent='تشغيل';status.textContent='عاد القطار إلى نقطة البداية.';hud()};
 document.querySelector('#viewBtn').onclick=()=>{viewMode=(viewMode+1)%3;cabInterior.visible=viewMode===2;document.querySelector('#viewBtn').textContent=viewMode===2?'منظور السائق':'تغيير الكاميرا';status.textContent=['كاميرا جانبية','كاميرا خلفية','منظور السائق مع لوحة قيادة أولية'][viewMode]};
 document.querySelector('#headlightBtn').onclick=()=>{headlightsOn=!headlightsOn;headlightSpots.forEach(light=>light.intensity=headlightsOn?3.8:0);document.querySelector('#headlightBtn').textContent='الكشافات: '+(headlightsOn?'مفتوحة':'مغلقة');status.textContent=headlightsOn?'تم تشغيل كشافات مقدمة الجرار.':'تم إطفاء كشافات الجرار.'};document.querySelector('#emergencyBrakeBtn').onclick=()=>{power.value=0;brake.value=100;if(speed>0){running=true;document.querySelector('#run').textContent='إيقاف';initTrainAudio()}status.textContent='تم تفعيل فرامل الطوارئ — قوة الجر صفر والفرامل في أقصى وضع.';hud()};
