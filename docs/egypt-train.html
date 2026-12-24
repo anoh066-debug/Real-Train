@@ -384,7 +384,15 @@ button{font-family:inherit}
  .sim-left{width:190px}
 }
 
-</style></head><body><div id="view"></div>
+</style><style>
+/* Landscape-first phone simulator */
+#landscapePrompt{display:none;position:fixed;inset:0;z-index:1000;background:radial-gradient(circle at 50% 35%,#20394b,#050a10 72%);color:#fff;align-items:center;justify-content:center;text-align:center;padding:24px}
+#landscapePrompt .inner{max-width:360px;border:1px solid #d7a84e;border-radius:20px;padding:24px;background:#0d1924}
+#landscapePrompt .rotate-icon{font-size:54px;display:block;margin-bottom:12px}
+#landscapePrompt button{margin-top:16px;background:linear-gradient(120deg,#e6a83e,#f6d58b);color:#18232b}
+@media (orientation:portrait) and (max-width:900px){#landscapePrompt{display:flex}.sim-ui,.event-alert,.model-modal{visibility:hidden}}
+@media (orientation:landscape) and (max-height:520px){.sim-top{top:5px}.sim-left{top:52px;bottom:5px}.sim-right{top:52px;bottom:5px}.switch-panel{padding:5px}.switch-btn i{width:29px;height:29px}.lever-console{padding:5px}.lever-control input[type=range]{height:68px;min-height:68px}}
+</style></head><body><div id="landscapePrompt"><div class="inner"><span class="rotate-icon">📱 ↻</span><h2>لف الموبايل بالعرض</h2><p>محاكي القطار مصمم للعب بوضع الشاشة الأفقي للحصول على رؤية أوسع للقضبان والكابينة.</p><button id="tryLandscape">تدوير الشاشة</button></div></div><div id="view"></div>
 <div class="event-alert" id="eventAlert"><strong id="eventTitle">استعد للرحلة</strong><span id="eventDetail">راقب الإشارات والمحطات</span><em id="eventScore">نقاط الانضباط: 100</em></div>\n<div class="sim-ui">
  <div class="sim-top">
   <div class="route-card"><div class="route-head"><span class="live-dot"></span> في الرحلة <b>المحطة التالية</b></div><strong>شبين الكوم</strong><small>متابعة مسار الرحلة</small></div>
@@ -432,9 +440,9 @@ button{font-family:inherit}
  </div>
 </div>
 <div class="model-modal" id="railMapModal" aria-hidden="true">
- <div class="model-head"><div><h1 style="margin:0;color:#f4d59b">خريطة خطوط ومحطات السكك – القاهرة والإسكندرية</h1><div class="small" id="railMapStatus">جاري تحميل بيانات OpenStreetMap...</div></div><button id="railMapClose">رجوع للعبة</button></div>
+ <div class="model-head"><div><h1 style="margin:0;color:#f4d59b">خريطة شبكة السكك الحديدية المصرية – جميع المناطق</h1><div class="small" id="railMapStatus">جاري تحميل بيانات OpenStreetMap...</div></div><button id="railMapClose">رجوع للعبة</button></div>
  <div style="flex:1;min-height:0;background:#e8e5df;border-radius:12px;overflow:hidden;position:relative"><canvas id="railMapCanvas" style="width:100%;height:100%;display:block"></canvas></div>
- <div class="model-note">الخطوط والنقاط من OpenStreetMap. الأحمر: محطة، الأزرق: نقطة توقف. البيانات الجغرافية لا تثبت وحدها أن كل خط مستخدم حاليًا لقطارات الركاب. © OpenStreetMap contributors.</div>
+ <div class="model-note">الخريطة تعرض بيانات السكك المسجلة في OpenStreetMap على مستوى مصر. قد لا تشمل جميع محطات الهيئة البالغ عددها 709 محطة، ولا تثبت حالة التشغيل الفعلية. © OpenStreetMap contributors.</div>
 </div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
@@ -443,6 +451,13 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 const modelModal=document.querySelector('#modelModal');
 document.querySelector('#henschelPreview').onclick=()=>{modelModal.classList.add('open');modelModal.setAttribute('aria-hidden','false')};
 document.querySelector('#closeModel').onclick=()=>{modelModal.classList.remove('open');modelModal.setAttribute('aria-hidden','true')};
+
+
+const landscapeButton=document.querySelector('#tryLandscape');
+if(landscapeButton)landscapeButton.addEventListener('click',async()=>{
+ try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape');}
+ catch(e){document.querySelector('#landscapePrompt p').textContent='لو التدوير التلقائي غير مدعوم، أوقف قفل تدوير الشاشة في الهاتف ولفه بالعرض.'}
+});
 
 const root=document.querySelector('#view'),scene=new THREE.Scene();scene.background=new THREE.Color(0x9bbfce);scene.fog=new THREE.Fog(0xb7d1d5,115,470);
 const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,1000);camera.position.set(15,10,23);
@@ -721,7 +736,7 @@ function drawRailMap(){
  for(const s of railStops){const p=projectRailPoint(s,w,h,24);railMapCtx.beginPath();railMapCtx.arc(p.x,p.y,s.kind==='station'?4.2:2.8,0,Math.PI*2);railMapCtx.fillStyle=s.kind==='station'?'#d64d43':'#2696c8';railMapCtx.fill();railMapCtx.strokeStyle='#fff';railMapCtx.lineWidth=1.4;railMapCtx.stroke()}
  railMapCtx.fillStyle='#26343b';railMapCtx.font='bold 13px Tahoma';railMapCtx.textAlign='right';railMapCtx.fillText('القاهرة',w-14,h-16);railMapCtx.textAlign='left';railMapCtx.fillText('الإسكندرية',14,22);
 }
-const RAIL_CACHE_DB='real-train-map-cache',RAIL_CACHE_STORE='rail-data',RAIL_CACHE_KEY='egypt-cairo-alex-v1';
+const RAIL_CACHE_DB='real-train-map-cache',RAIL_CACHE_STORE='rail-data',RAIL_CACHE_KEY='egypt-national-network-v2';
 function openRailCache(){
  return new Promise((resolve)=>{
   if(!('indexedDB' in window)){resolve(null);return}
@@ -758,27 +773,46 @@ function useRailData(payload,fromCache=false){
  }
 }
 async function loadRailMap(){
- railMapStatus.textContent='جاري فحص الخريطة المحفوظة على جهازك...';
+ railMapStatus.textContent='جاري فحص خريطة شبكة مصر المحفوظة...';
  const cached=await readRailCache();
- if(cached&&cached.ways&&cached.ways.length){
-  useRailData(cached,true);
-  return;
+ if(cached&&cached.ways&&cached.ways.length){useRailData(cached,true);return}
+ railMapStatus.textContent='تحميل شبكة السكك المصرية على أربع مناطق...';
+ const regions=[
+  {name:'شمال غرب مصر',bbox:'26.9,24.5,31.8,30.7'},
+  {name:'شمال شرق مصر',bbox:'26.9,30.7,31.8,36.9'},
+  {name:'جنوب غرب مصر',bbox:'22,24.5,26.9,30.7'},
+  {name:'جنوب شرق مصر',bbox:'22,30.7,26.9,36.9'}
+ ];
+ const endpoints=['https://overpass.kumi.systems/api/interpreter','https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter'];
+ const allWays=new Map(),allStops=new Map(),failed=[];
+ for(let ri=0;ri<regions.length;ri++){
+  const region=regions[ri];railMapStatus.textContent='تحميل '+region.name+' ('+(ri+1)+' من 4)...';
+  const query='[out:json][timeout:35];(way["railway"~"^(rail|narrow_gauge|light_rail|tram|subway|construction|disused|abandoned|preserved|monorail)$"]('+region.bbox+');node["railway"~"^(station|halt|tram_stop|stop|yard|depot)$"]('+region.bbox+'););out geom;';
+  let data=null,lastError='تعذر الاتصال';
+  for(const endpoint of endpoints){
+   try{
+    const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:'data='+encodeURIComponent(query)});
+    if(!response.ok)throw new Error('HTTP '+response.status);
+    const result=await response.json();if(!Array.isArray(result.elements))throw new Error('بيانات غير مكتملة');data=result;break;
+   }catch(err){lastError=err.message||lastError}
+  }
+  if(!data){failed.push(region.name+' ('+lastError+')');continue}
+  for(const e of data.elements){
+   if(e.type==='way'&&e.geometry)allWays.set(e.id,{id:e.id,geometry:e.geometry,tags:e.tags||{}});
+   if(e.type==='node'&&e.tags&&e.tags.railway)allStops.set(e.id,{id:e.id,lat:e.lat,lon:e.lon,name:e.tags['name:ar']||e.tags.name||e.tags['name:en']||'محطة غير مسماة',kind:e.tags.railway});
+  }
  }
- railMapStatus.textContent='تحميل خطوط السكك والمحطات لأول مرة...';
- const query='[out:json][timeout:25];(way["railway"="rail"](29.7,29.7,31.5,31.6);node["railway"~"^(station|halt)$"](29.7,29.7,31.5,31.6););out geom;';
- const endpoints=['https://overpass.kumi.systems/api/interpreter','https://overpass-api.de/api/interpreter'];
- let data=null,lastError=null;
- for(const endpoint of endpoints){try{const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:'data='+encodeURIComponent(query)});if(!response.ok)throw new Error('HTTP '+response.status);data=await response.json();break}catch(err){lastError=err}}
- if(!data){railMapStatus.textContent='تعذر تحميل البيانات. تحقق من الإنترنت وحاول مرة أخرى.';console.warn(lastError);return}
- const payload={
-  ways:data.elements.filter(e=>e.type==='way'&&e.geometry).map(e=>({id:e.id,geometry:e.geometry,tags:e.tags||{}})),
-  stops:data.elements.filter(e=>e.type==='node'&&e.tags&&e.tags.railway).map(e=>({id:e.id,lat:e.lat,lon:e.lon,name:e.tags.name||e.tags['name:ar']||e.tags['name:en']||'محطة بدون اسم',kind:e.tags.railway})),
-  bounds:{s:29.7,w:29.7,n:31.5,e:31.6}
- };
+ const payload={ways:[...allWays.values()],stops:[...allStops.values()],bounds:{s:22,w:24.5,n:31.8,e:36.9}};
+ if(!payload.ways.length){railMapStatus.textContent='تعذر تحميل شبكة السكك. تحقق من الإنترنت وحاول مرة أخرى.';return}
  useRailData(payload,false);
- if(railMapLoaded) await saveRailCache(payload);
- railMapStatus.textContent='تم حفظ الخريطة على جهازك • '+railWays.length+' مقطع سكة • '+railStops.length+' محطة. ستفتح تلقائيًا في المرات القادمة.';
- railMapCanvas.onclick=e=>{const r=railMapCanvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let nearest=null,best=18;for(const s of railStops){const p=projectRailPoint(s,r.width,r.height,24),d=Math.hypot(p.x-x,p.y-y);if(d<best){best=d;nearest=s}}if(nearest)railMapStatus.textContent=(nearest.kind==='station'?'محطة: ':'نقطة توقف: ')+nearest.name};
+ await saveRailCache(payload);
+ const incomplete=failed.length?' — لم تكتمل: '+failed.join('، '):'';
+ railMapStatus.textContent='شبكة مصر الجغرافية: '+railWays.length+' مقطع سكة و'+railStops.length+' محطة / نقطة مسجلة في OpenStreetMap'+incomplete+'. ليست قاعدة تشغيل رسمية ولا تضمن تسجيل كل محطات الهيئة.';
+ railMapCanvas.onclick=e=>{
+  const r=railMapCanvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let nearest=null,best=18;
+  for(const s of railStops){const p=projectRailPoint(s,r.width,r.height,24),d=Math.hypot(p.x-x,p.y-y);if(d<best){best=d;nearest=s}}
+  if(nearest)railMapStatus.textContent=(nearest.kind==='station'?'محطة: ':'نقطة: ')+nearest.name;
+ };
 }
 if(typeof ResizeObserver!=='undefined')new ResizeObserver(resizeRailMap).observe(railMapCanvas);
 
