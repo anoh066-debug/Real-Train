@@ -423,6 +423,26 @@ button{font-family:inherit}
  .sim-top{grid-template-columns:98px auto 98px}.sim-top-actions button{height:30px}
  .lever-control input[type=range]{height:42px;min-height:42px}
 }
+/* Mission board must stay portrait/upright on phones; only the driving simulator rotates. */
+@media (orientation:portrait){
+ #missionBoard{
+  position:fixed!important;left:0!important;top:0!important;right:auto!important;bottom:auto!important;
+  width:100vw!important;height:100dvh!important;min-height:100dvh!important;
+  transform:none!important;rotate:none!important;writing-mode:horizontal-tb!important;
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  padding:14px!important;overflow-y:auto!important;overflow-x:hidden!important;
+ }
+ #missionBoard>section{
+  width:min(680px,100%)!important;max-width:100%!important;height:auto!important;
+  max-height:calc(100dvh - 28px)!important;overflow-y:auto!important;
+  transform:none!important;rotate:none!important;writing-mode:horizontal-tb!important;
+  margin:auto!important;
+ }
+ #missionBoard button,#missionBoard select,#missionBoard label,#missionBoard article{
+  writing-mode:horizontal-tb!important;transform:none!important;
+ }
+}
+#missionBoard[style*="display: none"]{pointer-events:none}
 </style></head><body><div id="view"></div>
 <div id="missionBoard" style="position:fixed;inset:0;z-index:1500;display:flex;align-items:center;justify-content:center;padding:16px;background:linear-gradient(135deg,rgba(3,10,17,.96),rgba(13,31,43,.96));color:#f5e7c7;font-family:Tahoma,Arial">
  <section style="width:min(720px,96vw);max-height:92vh;overflow:auto;border:1px solid #c99d4b;border-radius:20px;padding:clamp(16px,3vw,28px);background:linear-gradient(145deg,#172b38,#09141e);box-shadow:0 18px 60px #000b">
@@ -938,21 +958,29 @@ if(missionParams.get('autoAccept')==='1'){
  status.textContent='تم استلام المهمة بنجاح. اضغط زر التشغيل لبدء الرحلة.';
 }
 document.querySelector('#acceptMission').addEventListener('click',()=>{
+ const acceptButton=document.querySelector('#acceptMission');
  const chosenLoco=document.querySelector('#missionLoco').value;
  const chosenCars=document.querySelector('#missionCars').value;
  const params=new URLSearchParams(location.search);
  const oldLoco=params.get('loco')||document.querySelector('#locoType').value||'henschel';
  const oldCars=params.get('cars')||'5';
+ acceptButton.disabled=true;
+ acceptButton.textContent='جارٍ تجهيز القطار...';
  if(chosenLoco!==oldLoco||chosenCars!==oldCars){
   params.set('loco',chosenLoco);params.set('cars',chosenCars);
   params.set('mission','shebin-training');
   params.set('autoAccept','1');
-  location.href=location.pathname+'?'+params.toString();
+  params.set('v','74');
+  location.replace(location.pathname+'?'+params.toString()+location.hash);
   return;
  }
- missionAccepted=true;missionCompleted=false;missionPaid=false;missionBoard.style.display='none';
- status.textContent='تم استلام المهمة: التزم بالإشارة ثم توقف في محطة شبين الكوم.';
+ missionAccepted=true;missionCompleted=false;missionPaid=false;
+ missionBoard.style.display='none';
+ status.textContent='تم استلام المهمة بنجاح. اضغط تشغيل لبدء القيادة.';
  document.querySelector('#run').disabled=false;
+ document.querySelector('#run').textContent='تشغيل';
+ acceptButton.disabled=false;
+ acceptButton.textContent='استلام المهمة وبدء القيادة';
 });
 function finishMission(){
  if(missionCompleted)return;missionCompleted=true;running=false;power.value=0;brake.value=100;
