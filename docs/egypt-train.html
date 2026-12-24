@@ -520,6 +520,34 @@ button{font-family:inherit}
  <div class="model-note">الخريطة تعرض بيانات السكك المسجلة في OpenStreetMap على مستوى مصر. القائمة تعرض المحطات المسجلة التي تم تحميلها فقط، وقد لا تشمل جميع محطات الهيئة البالغ عددها 709 محطة، ولا تثبت حالة التشغيل الفعلية. © OpenStreetMap contributors.</div>
 </div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script>
+/* mission-accept-bridge-v1: keep mission selection independent of the Three.js module */
+(function(){
+ const board=document.getElementById('missionBoard');
+ if(!board)return;
+ document.addEventListener('click',function(event){
+  const button=event.target&&event.target.closest?event.target.closest('#acceptMission'):null;
+  if(!button)return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  const loco=document.getElementById('missionLoco');
+  const cars=document.getElementById('missionCars');
+  const allowedLocos=['classic66','henschel','general','khanafes','canadian','es30aci'];
+  const allowedCars=['3','5','7','10'];
+  if(!loco||!cars||!allowedLocos.includes(loco.value)||!allowedCars.includes(cars.value)){
+   button.textContent='اختيار المهمة غير صالح — راجع الاختيارات';
+   return;
+  }
+  button.disabled=true;
+  button.textContent='جارٍ تجهيز القطار...';
+  const next=new URL(window.location.href);
+  next.searchParams.set('loco',loco.value);
+  next.searchParams.set('cars',cars.value);
+  next.searchParams.set('autoAccept','1');
+  window.location.assign(next.toString());
+ },true);
+})();
+</script>
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
