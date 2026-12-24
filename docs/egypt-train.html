@@ -596,12 +596,38 @@ function makeVillageHouse(x,z,variant=0){
  cube(g,w+.35,.25,6.3,0,h+.12,0,roofM);
  for(const side of [-1,1])for(let y=1;y<h-0.8;y+=1.45)cube(g,.75,.85,.06,side*(w/2+.035),y,0,material(0x6d9aab,.3));
  cube(g,1.0,2,.08,0,1,3.04,material(0x76563c));
+ // rural Egyptian house details: recessed windows, lintels, parapet and rooftop water tank.
+ for(const side of [-1,1]){
+  cube(g,.92,1.05,.10,side*(w*.27),2.05,3.08,material(0x263b43,.35));
+  cube(g,1.12,.12,.16,side*(w*.27),2.63,3.08,roofM);
+  cube(g,.10,1.15,.13,side*(w*.27)-.5,2.05,3.08,roofM);
+  cube(g,.10,1.15,.13,side*(w*.27)+.5,2.05,3.08,roofM);
+ }
+ for(let xx=-w/2;xx<=w/2;xx+=1.4)cube(g,.12,.75,.12,xx,h+.45,0,roofM);
+ cube(g,1.0,.9,1.0,w*.25,h+.7,-1.2,material(0x9aa4a2,.6));
+ const dish=new THREE.Mesh(new THREE.SphereGeometry(.42,12,8,0,Math.PI*2,0,Math.PI/2),material(0xb8b9b4,.35,.55));dish.position.set(-w*.25,h+.55,-1.3);dish.rotation.x=-Math.PI/2;g.add(dish);
  scene.add(g);scenery.push(g);
 }
-for(let i=0;i<26;i++){
- const side=i%2?1:-1,z=-35-Math.floor(i/2)*38;
+for(let i=0;i<42;i++){
+ const side=i%2?1:-1,z=-28-Math.floor(i/2)*29;
  makeVillageHouse(side*(13+(i%3)*4),z,i);
- if(i%3===0)makePalm(side*(10+(i%4)*5),z-9);
+ if(i%2===0)makePalm(side*(10+(i%4)*5),z-9);
+}
+// Crop rows and irrigation channels make the rural Delta surroundings less empty.
+for(const side of [-1,1]){
+ for(let row=0;row<22;row++){
+  const z=-18-row*27,x=side*(10+(row%4)*1.2);
+  for(let k=0;k<12;k++){
+   const plant=cube(scene,.18,.55+(k%3)*.12,.18,x+(k%3)*.42,.02,z-k*1.45,material(k%2?0x587b35:0x789447,.95));
+   plant.rotation.z=(k%2?.08:-.08);scenery.push(plant);
+  }
+ }
+}
+// Low-voltage rural utility poles and sagging lines along the right-of-way.
+for(let side of [-1,1])for(let i=0;i<30;i++){
+ const z=-25-i*24,x=side*31;
+ cyl(scene,.09,7,x,3.5,z,material(0x665f50,.9));
+ cube(scene,2.2,.12,.12,x,6.7,z,metal);
 }
 // Station platform at the Shebin El-Kom event location
 const stationZ=-500,platformStone=material(0xc7c2b4),platformEdge=material(0xd8c7a0),stationWall=material(0xe2d4b9),stationTrim=material(0x8c6849);
