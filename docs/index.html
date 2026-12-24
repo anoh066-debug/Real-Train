@@ -107,15 +107,31 @@ let loco='henschel';
 const welcome=document.querySelector('#welcomeScreen'), missions=document.querySelector('#missionScreen'), home=document.querySelector('#homeContent');
 document.querySelector('#enterGame').addEventListener('click',()=>{welcome.hidden=true;missions.hidden=false;});
 document.querySelector('#backWelcome').addEventListener('click',()=>{missions.hidden=true;welcome.hidden=false;});
-document.querySelectorAll('[data-mission]').forEach(b=>b.addEventListener('click',()=>{
- const route=b.dataset.mission; loco=b.dataset.loco;
- document.querySelector('#route').value=route;
- document.querySelector('#cars').value=b.dataset.cars;
- document.querySelectorAll('[data-loco]').forEach(x=>x.closest('.card').classList.toggle('selected',x.dataset.loco===loco));
- missions.hidden=true; home.hidden=false;
- window.scrollTo(0,0);
+document.querySelectorAll('#missionScreen [data-mission]').forEach(b=>b.addEventListener('click',()=>{
+ const route=b.dataset.mission;
+ const selectedLoco=b.dataset.loco;
+ const selectedCars=b.dataset.cars;
+ const routeSelect=document.querySelector('#route');
+ const carsSelect=document.querySelector('#cars');
+ if(!routeSelect || !carsSelect){b.textContent='تعذر تجهيز المهمة — حاول تحديث الصفحة';return;}
+ loco=selectedLoco;
+ routeSelect.value=route;
+ carsSelect.value=selectedCars;
+ document.querySelectorAll('#homeContent [data-loco]').forEach(x=>{
+   const card=x.closest('.card');
+   if(card) card.classList.toggle('selected',x.dataset.loco===loco);
+ });
+ missions.hidden=true;
+ home.hidden=false;
+ window.scrollTo({top:0,behavior:'smooth'});
 }));
-document.querySelectorAll('[data-loco]').forEach(b=>b.addEventListener('click',()=>{loco=b.dataset.loco;document.querySelectorAll('[data-loco]').forEach(x=>x.closest('.card').classList.toggle('selected',x===b));}));
+document.querySelectorAll('#homeContent [data-loco]').forEach(b=>b.addEventListener('click',()=>{
+ loco=b.dataset.loco;
+ document.querySelectorAll('#homeContent [data-loco]').forEach(x=>{
+   const card=x.closest('.card');
+   if(card) card.classList.toggle('selected',x.dataset.loco===loco);
+ });
+}));
 document.querySelector('#start').addEventListener('click',()=>{const p=new URLSearchParams({loco,route:document.querySelector('#route').value,cars:document.querySelector('#cars').value,night:document.querySelector('#night').checked?'1':'0',sound:document.querySelector('#sound').checked?'1':'0'});location.href='egypt-train.html?'+p.toString()});
 </script>
 </div>
