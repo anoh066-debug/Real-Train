@@ -163,25 +163,59 @@ button.primary{background:linear-gradient(120deg,#ff9d43,#ffd078);border-color:#
   .levers-row .lever-control input[type=range]{height:78px;min-height:78px}
 }
 
+
+/* Full-screen simulator HUD inspired by the user's reference video */
+.sim-ui{position:fixed;inset:0;z-index:4;pointer-events:none;color:#f5f7fb;font-family:Tahoma,Arial,sans-serif;text-shadow:0 1px 2px #000}
+.sim-ui button,.sim-ui input,.sim-ui select{pointer-events:auto}
+.sim-top{position:absolute;top:12px;left:14px;right:14px;display:grid;grid-template-columns:minmax(190px,1fr) auto minmax(190px,1fr);align-items:start;gap:12px}
+.route-card,.journey-card,.station-card,.speed-card,.switch-panel,.lever-console{background:linear-gradient(145deg,rgba(7,17,31,.88),rgba(20,35,52,.72));border:1px solid rgba(148,180,204,.58);box-shadow:0 5px 18px #0006;backdrop-filter:blur(8px);border-radius:13px}
+.route-card,.journey-card{padding:10px 13px;min-height:66px}.route-card{justify-self:start;min-width:210px}.route-head{display:flex;justify-content:space-between;color:#9edcc2;font-size:11px}.live-dot{width:8px;height:8px;background:#32e18c;border-radius:50%;box-shadow:0 0 9px #32e18c}.route-card strong{display:block;font-size:17px;margin-top:4px}.route-card small,.journey-card small{display:block;color:#b7c6d2;font-size:10px;margin-top:3px}
+.sim-top-actions{display:flex;gap:8px;justify-content:center}.sim-top-actions button{height:48px;border:1px solid #7e91a4;border-radius:13px;background:linear-gradient(#172536,#07111e);color:#f5f2e9;padding:0 16px;font-weight:bold;box-shadow:0 4px 12px #0008}.sim-top-actions .sim-icon-btn{width:52px;font-size:21px}.sim-top-actions .sim-action-btn{min-width:104px;color:#f2d28b}
+.journey-card{justify-self:end;min-width:210px;text-align:right}.journey-card strong{display:block;color:#f3d58c;font-size:13px}.journey-card span{display:block;font-size:11px;margin-top:5px}.journey-card span b{font-size:20px;color:#fff}
+.sim-left{position:absolute;left:14px;top:104px;bottom:18px;width:190px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start}
+.station-card{padding:10px 12px;width:100%}.station-card small,.station-card span{display:block;color:#c4d1dd;font-size:10px}.station-card strong{display:block;font-size:18px;color:#fff;margin:5px 0}.station-card span b{color:#68d7ff}
+.speed-card{width:164px;padding:10px 12px;border-radius:50% 50% 18px 18px;text-align:center;background:radial-gradient(circle at 50% 45%,#26394b,#08111d 70%);border:3px solid #9aa8b3}.speed-title{font-size:11px;color:#a9c3d4}.speed-value{font-size:42px;line-height:1.2;color:#f5f4ed}.speed-track,.battery-track{height:7px;background:#52616c;border-radius:8px;overflow:hidden;margin:5px 0}.speed-track i,.battery-track i{display:block;width:0;height:100%;background:#39dc91;border-radius:8px}.speed-limit{font-size:10px;color:#dce6ee}.signal-card{display:flex;align-items:center;gap:7px;padding:7px 10px;background:#101b2ad9;border:1px solid #718397;border-radius:12px}.signal-lamp{width:13px;height:13px;border-radius:50%;background:#35414b;border:1px solid #aab5bc}.signal-lamp.red{background:#b52b31}.signal-lamp.yellow{background:#c69a24}.signal-lamp.green.active{background:#39dc91;box-shadow:0 0 9px #39dc91}.signal-card small{font-size:10px}
+.sim-right{position:absolute;right:14px;top:105px;bottom:16px;width:255px;display:flex;flex-direction:column;justify-content:space-between;gap:12px}.switch-panel{padding:12px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.switch-btn{border:0;background:transparent;color:#f2f4f6;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:10px;min-width:0}.switch-btn i{font-style:normal;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#eef2f4,#7d8995);color:#182433;border:3px solid #293949;box-shadow:0 3px 7px #0009;font-size:20px}.switch-btn.danger i{background:linear-gradient(145deg,#ffd8d8,#b83b42);color:#4c1115}.switch-btn:active i{transform:scale(.94)}
+.lever-console{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:10px}.lever-control{min-width:0;background:linear-gradient(180deg,#243748,#0c1724);border:1px solid #71889b;border-radius:10px;padding:8px 5px;text-align:center}.lever-control label{display:flex;flex-direction:column;gap:4px;font-size:11px;color:#f4e6c8}.lever-control output{color:#8fe6ba;font-weight:bold}.lever-control input[type=range]{appearance:slider-vertical;writing-mode:vertical-lr;direction:rtl;width:35px;height:112px;min-height:112px;display:block;margin:6px auto;accent-color:#d6ad56;touch-action:pan-y}.brake-lever input[type=range]{accent-color:#e05d62}.lever-scale{display:flex;justify-content:space-between;font-size:9px;color:#b6c7d5}
+.air-gauge{grid-column:1/-1;padding:5px 8px;background:#07121d;border-radius:7px}.air-gauge-head{display:flex;justify-content:space-between;font-size:10px}.air-track{height:5px;background:#34414d;border-radius:5px;overflow:hidden}.air-track i{display:block;height:100%;width:0;background:#55c9ee}
+.sim-bottom-left{position:absolute;left:15px;bottom:16px;display:flex;align-items:center;gap:9px;background:#071a22df;border:1px solid #367b64;border-radius:12px;padding:7px 10px;font-size:10px}.battery-mark{font-size:20px;color:#44e09a}.sim-bottom-left strong{color:#44e09a}.sim-bottom-left>div{width:85px}.sim-bottom-left .battery-track{margin:4px 0 0}
+.sim-bottom-center{position:absolute;left:50%;bottom:13px;transform:translateX(-50%);display:flex;gap:7px;align-items:center;background:#081522d9;border:1px solid #63788b;border-radius:10px;padding:7px 12px;font-size:11px}.sim-bottom-center span{font-weight:bold;color:#f4c96f}.sim-bottom-center small{color:#b9c8d5}
+.fleet{display:none!important}.volume-control{display:none!important}.sim-hint{display:none!important}
+@media(max-width:700px){.sim-top{top:7px;left:7px;right:7px;grid-template-columns:1fr auto;gap:5px}.route-card{display:none}.journey-card{grid-column:1;grid-row:1;justify-self:start;min-width:112px;padding:6px 8px}.journey-card strong{font-size:10px}.journey-card span{font-size:9px}.journey-card span b{font-size:16px}.journey-card small{display:none}.sim-top-actions{grid-column:2;grid-row:1;gap:4px}.sim-top-actions button{height:39px;padding:0 8px;font-size:10px;min-width:0}.sim-top-actions .sim-icon-btn{width:39px;font-size:17px}.sim-left{left:7px;top:58px;bottom:8px;width:105px}.station-card{padding:6px;width:100%}.station-card strong{font-size:12px;margin:3px 0}.station-card small,.station-card span{font-size:8px}.speed-card{width:100px;padding:6px;border-width:2px}.speed-value{font-size:28px}.speed-title,.speed-limit{font-size:8px}.signal-card{padding:5px;gap:4px}.signal-lamp{width:9px;height:9px}.signal-card small{font-size:8px}.sim-right{right:6px;top:58px;bottom:7px;width:132px;gap:6px}.switch-panel{padding:6px 3px;gap:5px 2px;grid-template-columns:repeat(3,1fr)}.switch-btn{font-size:8px;gap:2px}.switch-btn i{width:29px;height:29px;font-size:14px;border-width:2px}.lever-console{padding:5px;gap:5px}.lever-control{padding:5px 2px}.lever-control label{font-size:9px}.lever-control input[type=range]{height:82px;min-height:82px;width:27px;margin:4px auto}.lever-scale{font-size:7px}.air-gauge{padding:4px}.air-gauge-head{font-size:8px}.sim-bottom-left{left:7px;bottom:7px;padding:5px 7px;gap:5px;font-size:8px}.sim-bottom-left>div{width:42px}.battery-mark{font-size:15px}.sim-bottom-center{bottom:7px;padding:5px 7px;gap:4px;font-size:8px}.sim-bottom-center small{font-size:7px}}
+@media(max-width:380px){.sim-right{width:118px}.sim-left{width:92px}.speed-card{width:90px}.switch-btn i{width:26px;height:26px}.sim-top-actions button{padding:0 6px}.journey-card{min-width:100px}}
+
 </style></head><body><div id="view"></div>
-<div class="event-alert" id="eventAlert"><strong id="eventTitle">استعد للرحلة</strong><span id="eventDetail">راقب الإشارات والمحطات</span><em id="eventScore">نقاط الانضباط: 100</em></div>\n<div class="hud">
- <div class="top">
-  <div class="panel"><h1>كابينة القيادة</h1><div class="small">محاكي قيادة القطارات المصرية</div></div>
-  <div class="panel stats"><div class="stat"><b id="speed">0</b><small>كم/س</small></div><div class="stat"><b id="powerText">0%</b><small>قوة الجر</small></div><div class="stat"><b id="brakeText">0%</b><small>الفرامل</small></div></div>
+<div class="event-alert" id="eventAlert"><strong id="eventTitle">استعد للرحلة</strong><span id="eventDetail">راقب الإشارات والمحطات</span><em id="eventScore">نقاط الانضباط: 100</em></div>\n<div class="sim-ui">
+ <div class="sim-top">
+  <div class="route-card"><div class="route-head"><span class="live-dot"></span> في الرحلة <b>المحطة التالية</b></div><strong>شبين الكوم</strong><small>متابعة مسار الرحلة</small></div>
+  <div class="sim-top-actions"><button id="run" class="sim-icon-btn" aria-label="إيقاف أو تشغيل">Ⅱ</button><button id="viewBtn" class="sim-action-btn">▣ جوه القطر</button><button id="photoRefsBtn" class="sim-action-btn">◉ سينما</button></div>
+  <div class="journey-card"><strong>محاكي القطار المصري</strong><span>السرعة <b id="speed">0</b> كم/س</span><small id="status">ارفع قوة الجر ثم ابدأ الرحلة.</small></div>
  </div>
- <div class="bottom">
-  <div class="controls">
-   <div class="fleet"><label for="locoType">اختيار القاطرة المصرية</label><select id="locoType"><option value="classic66">Classic 66</option><option value="henschel">هينشل Henschel</option><option value="general">جنرال General</option><option value="khanafes">الخنافس</option><option value="canadian">الكندية</option><option value="es30aci">ES30ACi</option></select></div>
-   <div class="levers-row">
-    <div class="lever-control traction-lever"><label for="power"><span>⚡ ذراع قوة الجر</span><output id="pout">0%</output></label><input id="power" type="range" min="0" max="100" value="0"><div class="lever-scale"><span>محايد</span><span>قوة كاملة</span></div></div>
-    <div class="lever-control brake-lever"><label for="brake"><span>◉ ذراع فرامل القطار</span><output id="bout">0%</output></label><input id="brake" type="range" min="0" max="100" value="0"><div class="lever-scale"><span>تحرير</span><span>فرملة قصوى</span></div></div>
-   </div><div class="air-gauge"><div class="air-gauge-head"><span>ضغط أسطوانة الفرامل</span><b id="airPressure">0.0 bar</b></div><div class="air-track"><i id="airFill"></i></div><small>ضغط الهواء يرتفع وينخفض تدريجيًا حسب وضع ذراع الفرامل.</small></div>
-   <label>مستوى صوت القطار <output id="volumeOut">85%</output></label><input id="volume" type="range" min="0" max="100" value="85">
-   <div class="small">المحرك والعجلات: تسجيلات قطارات غير مصرية. جرس المزلقان: تسجيل ميكانيكي ألماني مرخّص CC BY-SA 3.0؛ ليست أصواتًا مصرية أصلية.</div>
-   <div class="hint" id="status">ارفع قوة الجر ثم اضغط تشغيل. ستتحرك القاطرة والعربات المتصلة معًا.</div>
+ <div class="sim-left">
+  <div class="station-card"><small>المحطة القادمة</small><strong>شبين الكوم</strong><span>المسافة <b id="distanceReadout">0.0</b> كم</span></div>
+  <div class="speed-card"><div class="speed-title">كم/س</div><div class="speed-value"><b id="speedMirror">0</b></div><div class="speed-track"><i id="speedFill"></i></div><div class="speed-limit">حد السرعة <b>120</b></div></div>
+  <div class="signal-card"><span class="signal-lamp red"></span><span class="signal-lamp yellow"></span><span class="signal-lamp green active"></span><small>الإشارة</small></div>
+ </div>
+ <div class="sim-right">
+  <div class="switch-panel">
+   <button id="headlightBtn" class="switch-btn"><i>◉</i><span>الكشاف</span></button>
+   <button id="emergencyBrakeBtn" class="switch-btn danger"><i>✋</i><span>فرامل طوارئ</span></button>
+   <button id="horn" class="switch-btn"><i>♫</i><span>الزمور</span></button>
+   <button id="reset" class="switch-btn"><i>↺</i><span>إعادة الرحلة</span></button>
+   <button id="henschelPreview" class="switch-btn"><i>▣</i><span>معاينة هنشل</span></button>
+   <button id="homeBtn" class="switch-btn"><i>⌂</i><span>الرئيسية</span></button>
   </div>
-  <div class="buttons"><button id="homeBtn">القائمة الرئيسية</button><button id="henschelPreview">هنشل الأصلي 3D</button><button class="primary" id="run">تشغيل</button><button id="viewBtn">تغيير الكاميرا</button><button id="headlightBtn">الكشافات: مغلقة</button><button id="emergencyBrakeBtn">فرامل طوارئ</button><button id="photoRefsBtn">صور هنشل الحقيقية</button><button id="horn" title="زمور مسجل حقيقي">الزمور</button><button id="reset">إعادة</button></div>
+  <div class="lever-console">
+   <div class="lever-control traction-lever"><label for="power">قوة الجر <output id="pout">0%</output></label><input id="power" type="range" min="0" max="100" value="0"><div class="lever-scale"><span>0</span><span>100</span></div></div>
+   <div class="lever-control brake-lever"><label for="brake">الفرامل <output id="bout">0%</output></label><input id="brake" type="range" min="0" max="100" value="0"><div class="lever-scale"><span>تحرير</span><span>قصوى</span></div></div>
+   <div class="air-gauge"><div class="air-gauge-head"><span>ضغط الهواء</span><b id="airPressure">0.0 bar</b></div><div class="air-track"><i id="airFill"></i></div></div>
+  </div>
  </div>
+ <div class="sim-bottom-left"><span class="battery-mark">▰</span><div><b>نظام القطار</b><div class="battery-track"><i></i></div></div><strong>68%</strong></div>
+ <div class="sim-bottom-center"><span id="powerText">0%</span><small>قوة الجر</small><span id="brakeText">0%</span><small>الفرامل</small></div>
+ <div class="fleet"><label for="locoType">اختيار القاطرة المصرية</label><select id="locoType"><option value="classic66">Classic 66</option><option value="henschel">هينشل Henschel</option><option value="general">جنرال General</option><option value="khanafes">الخنافس</option><option value="canadian">الكندية</option><option value="es30aci">ES30ACi</option></select></div>
+ <label class="volume-control">مستوى الصوت <input id="volume" type="range" min="0" max="100" value="85"><output id="volumeOut">85%</output></label>
+ <div class="sim-hint" id="statusLegacy" aria-hidden="true"></div>
 </div>
 <div class="model-modal" id="modelModal" aria-hidden="true">
  <div class="model-head"><div><h1 style="margin:0;color:#f4d59b">جرار هنشل AA22T المصري – النموذج الأصلي</h1><div class="small">معاينة ثلاثية الأبعاد من تصميم Omar Adel</div></div><button id="closeModel">رجوع للعبة</button></div>
@@ -625,7 +659,7 @@ function animate(t){requestAnimationFrame(animate);const dt=Math.min((t-last)/10
  if(viewMode===0){camera.position.set(13,7,train.position.z+12);camera.lookAt(0,1.5,train.position.z-7)}
  else if(viewMode===1){camera.position.set(0,6,train.position.z+30);camera.lookAt(0,1.5,train.position.z-15)}
  else {cabInterior.visible=true;const cabShake=Math.min(speed/120,1);camera.position.set(.18+Math.sin(t*.018)*.012*cabShake,3.72+Math.sin(t*.026)*.018*cabShake,train.position.z-2.05);camera.lookAt(.1,3.48,train.position.z-58);camera.fov=THREE.MathUtils.damp(camera.fov,58+cabShake*5,2,dt);camera.updateProjectionMatrix()}
- hud();renderer.render(scene,camera)
+ hud();const sp=Math.round(speed);const mirror=document.getElementById('speedMirror');if(mirror)mirror.textContent=sp;const fill=document.getElementById('speedFill');if(fill)fill.style.width=Math.min(100,sp/120*100)+'%';const dist=document.getElementById('distanceReadout');if(dist)dist.textContent=(travel/1000).toFixed(1);renderer.render(scene,camera)
 }
 requestAnimationFrame(animate);addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7))});hud();
 </script></body></html>
