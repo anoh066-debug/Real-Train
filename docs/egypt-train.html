@@ -184,6 +184,36 @@ button.primary{background:linear-gradient(120deg,#ff9d43,#ffd078);border-color:#
 @media(max-width:700px){.sim-top{top:7px;left:7px;right:7px;grid-template-columns:1fr auto;gap:5px}.route-card{display:none}.journey-card{grid-column:1;grid-row:1;justify-self:start;min-width:112px;padding:6px 8px}.journey-card strong{font-size:10px}.journey-card span{font-size:9px}.journey-card span b{font-size:16px}.journey-card small{display:none}.sim-top-actions{grid-column:2;grid-row:1;gap:4px}.sim-top-actions button{height:39px;padding:0 8px;font-size:10px;min-width:0}.sim-top-actions .sim-icon-btn{width:39px;font-size:17px}.sim-left{left:7px;top:58px;bottom:8px;width:105px}.station-card{padding:6px;width:100%}.station-card strong{font-size:12px;margin:3px 0}.station-card small,.station-card span{font-size:8px}.speed-card{width:100px;padding:6px;border-width:2px}.speed-value{font-size:28px}.speed-title,.speed-limit{font-size:8px}.signal-card{padding:5px;gap:4px}.signal-lamp{width:9px;height:9px}.signal-card small{font-size:8px}.sim-right{right:6px;top:58px;bottom:7px;width:132px;gap:6px}.switch-panel{padding:6px 3px;gap:5px 2px;grid-template-columns:repeat(3,1fr)}.switch-btn{font-size:8px;gap:2px}.switch-btn i{width:29px;height:29px;font-size:14px;border-width:2px}.lever-console{padding:5px;gap:5px}.lever-control{padding:5px 2px}.lever-control label{font-size:9px}.lever-control input[type=range]{height:82px;min-height:82px;width:27px;margin:4px auto}.lever-scale{font-size:7px}.air-gauge{padding:4px}.air-gauge-head{font-size:8px}.sim-bottom-left{left:7px;bottom:7px;padding:5px 7px;gap:5px;font-size:8px}.sim-bottom-left>div{width:42px}.battery-mark{font-size:15px}.sim-bottom-center{bottom:7px;padding:5px 7px;gap:4px;font-size:8px}.sim-bottom-center small{font-size:7px}}
 @media(max-width:380px){.sim-right{width:118px}.sim-left{width:92px}.speed-card{width:90px}.switch-btn i{width:26px;height:26px}.sim-top-actions button{padding:0 6px}.journey-card{min-width:100px}}
 
+
+/* Visual pass 56: cinematic cab framing and cleaner simulator HUD */
+.sim-ui{font-family:Tahoma,Arial,sans-serif}
+.route-card,.journey-card,.station-card,.speed-card,.switch-panel,.lever-console{border-color:#8298a8;background:linear-gradient(145deg,rgba(5,13,23,.94),rgba(18,31,45,.86));box-shadow:0 8px 24px #0008,inset 0 1px #ffffff18}
+.sim-top-actions button{border-color:#91a6b6;background:linear-gradient(180deg,#263c50,#0a1624);box-shadow:0 4px 0 #030a10,0 7px 15px #0008}
+.sim-top-actions button:active{transform:translateY(2px);box-shadow:0 2px 0 #030a10}
+.switch-panel{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.switch-btn i{background:linear-gradient(145deg,#dce6eb,#8296a4 55%,#35495a);border-color:#243746;box-shadow:inset 0 1px #fff9,0 4px 8px #0009}
+.switch-btn span{color:#e6edf2;font-weight:700}
+.speed-card{border-color:#d1b16d;box-shadow:0 8px 25px #0009,inset 0 0 18px #ffffff0c}
+.speed-value{font-variant-numeric:tabular-nums;text-shadow:0 0 16px #d4edff55}
+.lever-console{border-color:#8c9eaa}
+.lever-control{background:linear-gradient(180deg,#2b4050,#0a1724);border-color:#73899a;box-shadow:inset 0 1px #ffffff12}
+.lever-control output{background:#07121c;border:1px solid #526d7e;border-radius:6px;padding:2px 6px}
+.sim-bottom-center,.sim-bottom-left{box-shadow:0 5px 18px #0008}
+#photoRefsBtn{color:#f3dca9}
+@media(max-width:700px){
+ .sim-left{width:clamp(88px,22vw,112px)}
+ .sim-right{width:clamp(116px,30vw,145px)}
+ .sim-top-actions button{font-size:10px}
+ .switch-panel{gap:5px 2px}
+ .switch-btn i{width:31px;height:31px}
+ .lever-console{gap:5px}
+}
+@media(min-width:701px){
+ .sim-left{width:200px}
+ .sim-right{width:270px}
+ .switch-btn i{width:46px;height:46px}
+}
+
 </style></head><body><div id="view"></div>
 <div class="event-alert" id="eventAlert"><strong id="eventTitle">استعد للرحلة</strong><span id="eventDetail">راقب الإشارات والمحطات</span><em id="eventScore">نقاط الانضباط: 100</em></div>\n<div class="sim-ui">
  <div class="sim-top">
@@ -276,6 +306,22 @@ cabBox(2.48,.11,.14,0,-.32,-2.62,cabTrimMat);
 const wiperMat=new THREE.MeshStandardMaterial({color:0x202a30,roughness:.45,metalness:.55});
 const leftWiper=cabBox(.045,.62,.045,-.62,.15,-4.12,wiperMat);leftWiper.rotation.z=-.72;
 const rightWiper=cabBox(.045,.62,.045,.62,.15,-4.12,wiperMat);rightWiper.rotation.z=.72;
+
+// Cab visual detail pass: transparent windshield panes, roof lip, side glazing and floor.
+const cabGlass=new THREE.MeshStandardMaterial({color:0x83c8df,transparent:true,opacity:.16,roughness:.12,metalness:.18,side:THREE.DoubleSide,depthWrite:false});
+cabBox(1.18,.88,.035,-.62,.18,-4.17,cabGlass);
+cabBox(1.18,.88,.035,.62,.18,-4.17,cabGlass);
+cabBox(2.78,.12,.82,0,1.02,-3.78,cabFrameMat);
+cabBox(2.58,.10,1.35,0,-1.47,-2.95,dashMat);
+cabBox(.10,1.58,.12,-1.36,.05,-3.65,cabTrimMat);
+cabBox(.10,1.58,.12,1.36,.05,-3.65,cabTrimMat);
+cabBox(.055,.82,.055,0,.16,-4.18,cabTrimMat);
+cabBox(2.25,.08,.18,0,-.42,-2.72,cabTrimMat);
+for(let i=0;i<5;i++){
+ const key=cabBox(.17,.08,.12,-.78+i*.39,-.72,-2.55,i===2?new THREE.MeshStandardMaterial({color:0xb73b32,roughness:.35}):cabTrimMat);
+ key.rotation.x=-.12;
+}
+
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;root.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xe5f2f5,0x76654c,2.05));const sun=new THREE.DirectionalLight(0xffe2b4,3.1);sun.position.set(-35,65,30);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-90;sun.shadow.camera.right=90;sun.shadow.camera.top=90;sun.shadow.camera.bottom=-90;sun.shadow.camera.near=1;sun.shadow.camera.far=220;sun.shadow.bias=-0.00018;sun.shadow.normalBias=0.025;sun.shadow.radius=4;scene.add(sun);
 const material=(c,r=.75,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
@@ -651,7 +697,7 @@ document.querySelector('#run').onclick=()=>{running=!running;if(running)initTrai
 document.querySelector('#reset').onclick=()=>{speed=0;travel=0;running=false;brakeAirPressure=0;train.position.z=0;power.value=0;brake.value=0;discipline=100;hornUsed=false;activeRailEvent=null;eventCursor=0;eventStopSince=null;stopCrossingBell();eventAlert.style.display='none';document.querySelector('#run').textContent='تشغيل';status.textContent='عاد القطار إلى نقطة البداية.';hud()};
 document.querySelector('#viewBtn').onclick=()=>{viewMode=(viewMode+1)%3;cabInterior.visible=viewMode===2;document.querySelector('#viewBtn').textContent=viewMode===2?'منظور السائق':'تغيير الكاميرا';status.textContent=['كاميرا جانبية','كاميرا خلفية','منظور السائق مع لوحة قيادة أولية'][viewMode]};
 document.querySelector('#headlightBtn').onclick=()=>{headlightsOn=!headlightsOn;headlightSpots.forEach(light=>light.intensity=headlightsOn?3.8:0);document.querySelector('#headlightBtn').textContent='الكشافات: '+(headlightsOn?'مفتوحة':'مغلقة');status.textContent=headlightsOn?'تم تشغيل كشافات مقدمة الجرار.':'تم إطفاء كشافات الجرار.'};document.querySelector('#emergencyBrakeBtn').onclick=()=>{power.value=0;brake.value=100;if(speed>0){running=true;document.querySelector('#run').textContent='إيقاف';initTrainAudio()}status.textContent='تم تفعيل فرامل الطوارئ — قوة الجر صفر والفرامل في أقصى وضع.';hud()};
-document.querySelector('#photoRefsBtn').onclick=()=>{document.querySelector('#photoRefsModal').classList.add('open');document.querySelector('#photoRefsModal').setAttribute('aria-hidden','false')};document.querySelector('#photoRefsClose').onclick=()=>{document.querySelector('#photoRefsModal').classList.remove('open');document.querySelector('#photoRefsModal').setAttribute('aria-hidden','true')};document.querySelector('#horn').onclick=()=>{hornUsed=true;playHorn();status.textContent='تم إطلاق زمور القطار المسجل.'};
+document.querySelector('#photoRefsBtn').onclick=()=>{viewMode=(viewMode+1)%3;cabInterior.visible=viewMode===2;document.querySelector('#photoRefsBtn').textContent=['◉ كاميرا جانبية','◉ كاميرا خلفية','◉ سينما داخل الكابينة'][viewMode];document.querySelector('#viewBtn').textContent=viewMode===2?'▣ جوه القطر':'▣ تغيير الكاميرا';status.textContent=['لقطة سينمائية جانبية للقطار','لقطة سينمائية خلف القطار','منظور السائق داخل الكابينة'][viewMode]};document.querySelector('#photoRefsClose').onclick=()=>{document.querySelector('#photoRefsModal').classList.remove('open');document.querySelector('#photoRefsModal').setAttribute('aria-hidden','true')};document.querySelector('#horn').onclick=()=>{hornUsed=true;playHorn();status.textContent='تم إطلاق زمور القطار المسجل.'};
 function animate(t){requestAnimationFrame(animate);const dt=Math.min((t-last)/1000,.05);last=t;
  updateTrainAudio();
  const brakeTarget=(+brake.value/100)*3.8;const brakeResponse=brakeTarget>brakeAirPressure?1.8:.9;brakeAirPressure=THREE.MathUtils.damp(brakeAirPressure,brakeTarget,brakeResponse,dt);if(running){let p=+power.value/100;const brakeForce=brakeAirPressure/3.8;const effectivePower=p*(1-(+brake.value/100)*.9);speed=THREE.MathUtils.clamp(speed+(effectivePower*1.15-brakeForce*2.4-.025)*dt*3.6,0,120);if(speed<.08)speed=0;const move=speed*dt/3.6;travel+=move;train.position.z-=move;for(const w of wheels)w.rotation.x+=move/.48;updateRailEvents();
@@ -665,7 +711,7 @@ function animate(t){requestAnimationFrame(animate);const dt=Math.min((t-last)/10
  const target=new THREE.Vector3(0,1.8,train.position.z-4);
  if(viewMode===0){camera.position.set(10,5.8,train.position.z+15);camera.lookAt(0,1.7,train.position.z-13)}
  else if(viewMode===1){camera.position.set(0,6,train.position.z+30);camera.lookAt(0,1.5,train.position.z-15)}
- else {cabInterior.visible=true;const cabShake=Math.min(speed/120,1);camera.position.set(.12+Math.sin(t*.018)*.008*cabShake,2.75+Math.sin(t*.026)*.012*cabShake,train.position.z-1.65);camera.lookAt(0,-1.2,train.position.z-58);camera.fov=THREE.MathUtils.damp(camera.fov,68+cabShake*2,2,dt);camera.updateProjectionMatrix()}
+ else {cabInterior.visible=true;const cabShake=Math.min(speed/120,1);camera.position.set(.12+Math.sin(t*.018)*.006*cabShake,2.82+Math.sin(t*.026)*.01*cabShake,train.position.z-1.55);camera.lookAt(.0,.62,train.position.z-72);camera.fov=THREE.MathUtils.damp(camera.fov,72+cabShake*1.5,2,dt);camera.updateProjectionMatrix()}
  hud();const sp=Math.round(speed);const mirror=document.getElementById('speedMirror');if(mirror)mirror.textContent=sp;const fill=document.getElementById('speedFill');if(fill)fill.style.width=Math.min(100,sp/120*100)+'%';const dist=document.getElementById('distanceReadout');if(dist)dist.textContent=(travel/1000).toFixed(1);renderer.render(scene,camera)
 }
 requestAnimationFrame(animate);addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7))});hud();
