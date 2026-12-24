@@ -429,7 +429,11 @@ button{font-family:inherit}
    <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b style="font-size:18px">مهمة متاحة • رحلة تدريبية</b><b style="color:#ffd57f;font-size:21px">250 جنيه</b></div>
    <h2 style="margin:12px 0 6px;font-size:22px">قيادة القطار إلى محطة شبين الكوم</h2>
    <p style="margin:6px 0;color:#d4e0e4;line-height:1.7">استلم جرار هنشل والعربات، تحرك بعد قبول المهمة، توقف عند الإشارة، التزم بحد السرعة، وتوقف داخل المحطة ثم تعامل مع المزلقان.</p>
-   <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0"><span style="background:#0b1924;padding:7px 10px;border-radius:8px">المسار التجريبي: 1.4 كم</span><span style="background:#0b1924;padding:7px 10px;border-radius:8px">4 اختبارات سلامة</span><span style="background:#0b1924;padding:7px 10px;border-radius:8px">الأجر حسب الانضباط</span></div>
+   <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0">
+ <label style="font-size:13px;color:#e5d3ac">الجرار المكلف به<select id="missionLoco" style="display:block;width:100%;margin-top:6px;padding:11px;border-radius:9px;background:#0b1924;color:#fff;border:1px solid #637986"><option value="henschel">هنشل AA22T</option><option value="classic66">Classic 66</option><option value="general">جنرال</option><option value="khanafes">الخنافس</option><option value="canadian">الكندية</option><option value="es30aci">ES30ACi</option></select></label>
+ <label style="font-size:13px;color:#e5d3ac">عدد العربات<select id="missionCars" style="display:block;width:100%;margin-top:6px;padding:11px;border-radius:9px;background:#0b1924;color:#fff;border:1px solid #637986"><option value="3">3 عربات</option><option value="5" selected>5 عربات</option><option value="7">7 عربات</option><option value="10">10 عربات</option></select></label>
+</div>
+<div style="background:#0b1924;border:1px solid #536875;border-radius:10px;padding:10px;margin-bottom:12px"><b>خط المهمة المتاح الآن</b><div style="margin-top:5px">نقطة الانطلاق التجريبية ← إشارة حمراء ← محطة شبين الكوم ← قطاع سرعة محددة ← مزلقان ← نهاية المسار</div><small style="color:#aab9c1">الخطوط الأخرى لن تظهر كمهمات متاحة قبل تجهيز مساراتها ومحطاتها الحقيقية.</small></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0"><span style="background:#0b1924;padding:7px 10px;border-radius:8px">المسار التجريبي: 1.4 كم</span><span style="background:#0b1924;padding:7px 10px;border-radius:8px">4 اختبارات سلامة</span><span style="background:#0b1924;padding:7px 10px;border-radius:8px">الأجر حسب الانضباط</span></div>
    <button id="acceptMission" style="width:100%;padding:14px;border:0;border-radius:10px;background:linear-gradient(110deg,#d8a94e,#f4d48c);color:#17232a;font-weight:bold;font-size:17px">استلام المهمة وبدء القيادة</button>
   </article>
   <article style="margin-top:12px;border:1px solid #405463;border-radius:13px;padding:13px;opacity:.65"><b>مهام الخطوط الطويلة</b><p style="margin:7px 0 0;color:#c5d2d9;font-size:13px">القاهرة – الإسكندرية • القاهرة – أسوان • طنطا – المنصورة</p><small>ستُفتح بعد ربط مساراتها ومحطاتها الفعلية داخل المحاكي؛ غير متاحة حاليًا.</small></article>
@@ -923,9 +927,23 @@ let driverBalance=Number(localStorage.getItem('realTrainDriverBalance')||0);
 const missionBoard=document.querySelector('#missionBoard'),driverBalanceEl=document.querySelector('#driverBalance');
 function refreshMissionBalance(){if(driverBalanceEl)driverBalanceEl.textContent=driverBalance.toLocaleString('ar-EG')+' ج'}
 refreshMissionBalance();
+const missionParams=new URLSearchParams(location.search);
+document.querySelector('#missionLoco').value=missionParams.get('loco')||'henschel';
+document.querySelector('#missionCars').value=missionParams.get('cars')||'5';
 document.querySelector('#acceptMission').addEventListener('click',()=>{
+ const chosenLoco=document.querySelector('#missionLoco').value;
+ const chosenCars=document.querySelector('#missionCars').value;
+ const params=new URLSearchParams(location.search);
+ const oldLoco=params.get('loco')||document.querySelector('#locoType').value||'henschel';
+ const oldCars=params.get('cars')||'5';
+ if(chosenLoco!==oldLoco||chosenCars!==oldCars){
+  params.set('loco',chosenLoco);params.set('cars',chosenCars);
+  params.set('mission','shebin-training');
+  location.href=location.pathname+'?'+params.toString();
+  return;
+ }
  missionAccepted=true;missionCompleted=false;missionPaid=false;missionBoard.style.display='none';
- status.textContent='تم استلام المهمة: توجه إلى محطة شبين الكوم والتزم بالتعليمات.';
+ status.textContent='تم استلام المهمة: التزم بالإشارة ثم توقف في محطة شبين الكوم.';
  document.querySelector('#run').disabled=false;
 });
 function finishMission(){
