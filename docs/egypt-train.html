@@ -271,8 +271,8 @@ cabBox(.045,.52,.055,-.98,-.12,-3.55,cabFrameMat).rotation.z=-.28;
 cabBox(.045,.52,.055,.98,-.12,-3.55,cabFrameMat).rotation.z=.28;
 // Low locomotive nose and windshield wipers make the forward driver's view readable.
 const cabNoseMat=new THREE.MeshStandardMaterial({color:0x174d78,roughness:.62,metalness:.22});
-cabBox(2.35,.62,2.7,0,-1.18,-5.25,cabNoseMat);
-cabBox(2.42,.09,.12,0,-.78,-4.18,cabTrimMat);
+cabBox(2.42,.72,3.35,0,-.72,-4.15,cabNoseMat);
+cabBox(2.48,.11,.14,0,-.32,-2.62,cabTrimMat);
 const wiperMat=new THREE.MeshStandardMaterial({color:0x202a30,roughness:.45,metalness:.55});
 const leftWiper=cabBox(.045,.62,.045,-.62,.15,-4.12,wiperMat);leftWiper.rotation.z=-.72;
 const rightWiper=cabBox(.045,.62,.045,.62,.15,-4.12,wiperMat);rightWiper.rotation.z=.72;
@@ -665,7 +665,7 @@ function animate(t){requestAnimationFrame(animate);const dt=Math.min((t-last)/10
  const target=new THREE.Vector3(0,1.8,train.position.z-4);
  if(viewMode===0){camera.position.set(10,5.8,train.position.z+15);camera.lookAt(0,1.7,train.position.z-13)}
  else if(viewMode===1){camera.position.set(0,6,train.position.z+30);camera.lookAt(0,1.5,train.position.z-15)}
- else {cabInterior.visible=true;const cabShake=Math.min(speed/120,1);camera.position.set(.18+Math.sin(t*.018)*.012*cabShake,3.58+Math.sin(t*.026)*.018*cabShake,train.position.z-2.35);camera.lookAt(.05,.15,train.position.z-42);camera.fov=THREE.MathUtils.damp(camera.fov,62+cabShake*4,2,dt);camera.updateProjectionMatrix()}
+ else {cabInterior.visible=true;const cabShake=Math.min(speed/120,1);camera.position.set(.12+Math.sin(t*.018)*.008*cabShake,2.75+Math.sin(t*.026)*.012*cabShake,train.position.z-1.65);camera.lookAt(0,-1.2,train.position.z-58);camera.fov=THREE.MathUtils.damp(camera.fov,68+cabShake*2,2,dt);camera.updateProjectionMatrix()}
  hud();const sp=Math.round(speed);const mirror=document.getElementById('speedMirror');if(mirror)mirror.textContent=sp;const fill=document.getElementById('speedFill');if(fill)fill.style.width=Math.min(100,sp/120*100)+'%';const dist=document.getElementById('distanceReadout');if(dist)dist.textContent=(travel/1000).toFixed(1);renderer.render(scene,camera)
 }
 requestAnimationFrame(animate);addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7))});hud();
