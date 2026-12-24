@@ -310,6 +310,80 @@ button{font-family:inherit}
  .switch-btn i{width:28px;height:28px}
 }
 
+
+/* COMPLETE UI REWORK 60 — uncluttered youthful simulator layout */
+.sim-ui{color:#f4f7fa;text-shadow:0 2px 5px #000b}
+.sim-top{top:12px;left:14px;right:14px;grid-template-columns:1fr auto 1fr;gap:10px}
+.route-card,.journey-card,.station-card,.speed-card,.switch-panel,.lever-console{border-radius:16px;border:1px solid #52616e;background:linear-gradient(145deg,#0a131deF,#172431e8);box-shadow:0 12px 30px #0008,inset 0 1px #ffffff16;backdrop-filter:blur(14px)}
+.route-card,.journey-card{min-height:70px;padding:12px 15px}
+.route-card{border-left:3px solid #20d89a}
+.journey-card{border-right:3px solid #e9ad45}
+.journey-card strong{font-size:14px;letter-spacing:.4px;color:#f5c66a}
+.journey-card span b{font-size:26px;color:#fff}
+.sim-top-actions button{height:46px;border-radius:13px;background:linear-gradient(180deg,#283b4c,#0a141e);border:1px solid #64798a;box-shadow:0 4px 0 #03080d,0 8px 18px #0009}
+.sim-top-actions .sim-action-btn{color:#f4c66b}
+.sim-left{left:14px;top:105px;bottom:20px;width:180px}
+.station-card{border-left:3px solid #e8ad43;padding:12px 14px}
+.station-card strong{font-size:18px}
+.speed-card{width:154px;padding:12px;border:2px solid #d8a94e}
+.speed-value{font-size:48px}
+.sim-right{right:14px;top:105px;bottom:18px;width:250px}
+.switch-panel{padding:10px;gap:7px}
+.switch-btn{font-size:10px}
+.switch-btn i{width:43px;height:43px}
+.lever-console{padding:10px;gap:9px}
+.lever-control{border-radius:12px}
+.sim-bottom-left,.sim-bottom-center{display:none}
+@media(max-width:700px){
+ .sim-top{top:7px;left:7px;right:7px;display:flex;align-items:center;justify-content:space-between;gap:6px}
+ .route-card{display:none}
+ .journey-card{order:2;min-width:112px;min-height:0;padding:7px 9px;border-radius:12px}
+ .journey-card strong{font-size:9px}
+ .journey-card span{font-size:9px;margin-top:2px}
+ .journey-card span b{font-size:19px}
+ .journey-card small{display:none}
+ .sim-top-actions{order:1;gap:5px}
+ .sim-top-actions button{height:38px;padding:0 9px;font-size:10px;border-radius:10px}
+ .sim-top-actions .sim-icon-btn{width:38px}
+ .sim-left{left:7px;top:57px;bottom:auto;width:auto;right:auto;display:flex;align-items:flex-start;gap:6px}
+ .station-card{width:112px;padding:7px 8px;border-radius:11px}
+ .station-card small,.station-card span{font-size:8px}
+ .station-card strong{font-size:12px;margin:3px 0}
+ .speed-card{width:88px;padding:6px;border-width:2px;border-radius:18px;text-align:center}
+ .speed-title,.speed-limit{font-size:8px}
+ .speed-value{font-size:27px}
+ .speed-track{height:5px;margin:3px 0}
+ .signal-card{display:none}
+ .sim-right{left:7px;right:7px;top:auto;bottom:8px;width:auto;display:flex;flex-direction:column;gap:6px}
+ .switch-panel{order:1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;padding:6px 4px;border-radius:13px}
+ .switch-btn{gap:3px;font-size:8px;min-width:0}
+ .switch-btn i{width:30px;height:30px;font-size:14px;border-width:1px}
+ .switch-btn span{font-size:8px;white-space:nowrap}
+ .lever-console{order:2;display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:8px;border-radius:13px}
+ .lever-control{padding:6px 8px;border-radius:10px}
+ .lever-control label{display:flex;flex-direction:row;align-items:center;justify-content:space-between;font-size:10px}
+ .lever-control input[type=range],.brake-lever input[type=range]{appearance:auto;writing-mode:horizontal-tb;direction:ltr;width:100%;height:24px;min-height:24px;margin:4px 0 1px;touch-action:pan-x}
+ .lever-scale{font-size:8px}
+ .air-gauge{grid-column:1/-1;padding:5px 8px}
+ .air-gauge-head{font-size:9px}
+ .sim-bottom-left,.sim-bottom-center{display:none!important}
+ .event-alert{top:48px!important;left:50%!important;transform:translateX(-50%);max-width:88%;font-size:11px}
+}
+@media(max-width:390px){
+ .journey-card{min-width:98px;padding:6px}
+ .sim-top-actions button{padding:0 6px;font-size:9px}
+ .station-card{width:100px}
+ .speed-card{width:78px}
+ .switch-panel{padding:5px 2px}
+ .switch-btn i{width:27px;height:27px}
+ .switch-btn span{font-size:7px}
+ .lever-console{padding:6px;gap:5px}
+}
+@media(min-width:701px){
+ .sim-right{width:270px}
+ .sim-left{width:190px}
+}
+
 </style></head><body><div id="view"></div>
 <div class="event-alert" id="eventAlert"><strong id="eventTitle">استعد للرحلة</strong><span id="eventDetail">راقب الإشارات والمحطات</span><em id="eventScore">نقاط الانضباط: 100</em></div>\n<div class="sim-ui">
  <div class="sim-top">
