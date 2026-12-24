@@ -441,8 +441,14 @@ button{font-family:inherit}
 </div>
 <div class="model-modal" id="railMapModal" aria-hidden="true">
  <div class="model-head"><div><h1 style="margin:0;color:#f4d59b">خريطة شبكة السكك الحديدية المصرية – جميع المناطق</h1><div class="small" id="railMapStatus">جاري تحميل بيانات OpenStreetMap...</div></div><button id="railMapClose">رجوع للعبة</button></div>
- <div style="flex:1;min-height:0;background:#e8e5df;border-radius:12px;overflow:hidden;position:relative"><canvas id="railMapCanvas" style="width:100%;height:100%;display:block"></canvas></div>
- <div class="model-note">الخريطة تعرض بيانات السكك المسجلة في OpenStreetMap على مستوى مصر. قد لا تشمل جميع محطات الهيئة البالغ عددها 709 محطة، ولا تثبت حالة التشغيل الفعلية. © OpenStreetMap contributors.</div>
+ <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,28%);gap:8px;flex:1;min-height:0">
+  <div style="min-height:0;background:#e8e5df;border-radius:12px;overflow:hidden;position:relative"><canvas id="railMapCanvas" style="width:100%;height:100%;display:block"></canvas></div>
+  <aside style="min-height:0;display:flex;flex-direction:column;gap:6px;background:#101e29;border:1px solid #506779;border-radius:10px;padding:8px">
+   <input id="stationSearch" type="search" placeholder="ابحث عن محطة..." style="width:100%;padding:9px;border-radius:7px;border:1px solid #718795;background:#09131c;color:white">
+   <div id="stationDirectory" style="overflow:auto;min-height:0;display:flex;flex-direction:column;gap:4px"></div>
+  </aside>
+ </div>
+ <div class="model-note">الخريطة تعرض بيانات السكك المسجلة في OpenStreetMap على مستوى مصر. القائمة تعرض المحطات المسجلة التي تم تحميلها فقط، وقد لا تشمل جميع محطات الهيئة البالغ عددها 709 محطة، ولا تثبت حالة التشغيل الفعلية. © OpenStreetMap contributors.</div>
 </div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
@@ -766,13 +772,26 @@ async function saveRailCache(payload){
   }catch(e){db.close();resolve(false)}
  });
 }
+function renderStationDirectory(){
+ const box=document.querySelector('#stationDirectory'),search=document.querySelector('#stationSearch');if(!box)return;
+ const term=(search?.value||'').trim().toLocaleLowerCase('ar');
+ const stations=railStops.filter(s=>s.kind==='station'&&s.name&&s.name!=='محطة غير مسماة'&&s.name.toLocaleLowerCase('ar').includes(term)).sort((a,b)=>a.name.localeCompare(b.name,'ar'));
+ box.innerHTML='';
+ stations.slice(0,500).forEach(s=>{
+  const b=document.createElement('button');b.type='button';b.textContent=s.name;b.style.cssText='text-align:right;padding:7px 8px;border:1px solid #405464;border-radius:7px;background:#172b3a;color:#f1e6d0;font:12px Tahoma;cursor:pointer';
+  b.addEventListener('click',()=>{railMapStatus.textContent='محطة: '+s.name+' — بيانات موقع جغرافي من OpenStreetMap';const p=projectRailPoint(s,railMapCanvas.clientWidth,railMapCanvas.clientHeight,24);railMapCtx.beginPath();railMapCtx.arc(p.x,p.y,8,0,Math.PI*2);railMapCtx.strokeStyle='#f0a83b';railMapCtx.lineWidth=3;railMapCtx.stroke()});box.appendChild(b);
+ });
+ if(!stations.length){const msg=document.createElement('div');msg.textContent='لا توجد محطة مسجلة بهذا الاسم في البيانات المحملة.';msg.style.cssText='color:#d7e2e9;font:12px Tahoma;line-height:1.6';box.appendChild(msg)}
+ const count=document.createElement('small');count.textContent='المحطات المسماة: '+stations.length;count.style.cssText='color:#c5d4df;font:10px Tahoma;padding:5px';box.prepend(count);
+}
+document.querySelector('#stationSearch')?.addEventListener('input',renderStationDirectory);
 function useRailData(payload,fromCache=false){
  railWays=payload.ways||[];railStops=payload.stops||[];
  railMapBounds=payload.bounds||{s:29.7,w:29.7,n:31.5,e:31.6};
  railMapLoaded=railWays.length>0;
  if(railMapLoaded){
-  railMapStatus.textContent='الخريطة جاهزة • '+railWays.length+' مقطع سكة • '+railStops.length+' محطة'+(fromCache?' • محفوظة على جهازك':'');
-  resizeRailMap();
+  railMapStatus.textContent='الخريطة جاهزة • '+railWays.length+' مقطع سكة • '+railStops.length+' محطة / نقطة'+(fromCache?' • محفوظة على جهازك':'');
+  resizeRailMap();renderStationDirectory();
  }
 }
 async function loadRailMap(){
