@@ -524,7 +524,16 @@ function cube(parent,w,h,d,x,y,z,mat){const o=new THREE.Mesh(new THREE.BoxGeomet
 function cyl(parent,r,len,x,y,z,mat,rotZ=0){const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,20),mat);o.rotation.z=rotZ;o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o}
 
 // Egyptian railway scene: ballast, concrete sleepers, steel rails and station platform
-const earthMat=material(0x9c9868),ballastMat=material(0x77766f,.95),sleeperMat=material(0x777b78,.9),railMat=material(0x9ca6aa,.25,.88);
+scene.background=new THREE.Color(0xb7c9c8);scene.fog=new THREE.FogExp2(0xb7c9c8,.0019);
+function makeGroundTexture(base,grain,count=2200){
+ const canvas=document.createElement('canvas');canvas.width=512;canvas.height=512;const x=canvas.getContext('2d');x.fillStyle=base;x.fillRect(0,0,512,512);
+ let seed=17;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+ for(let i=0;i<count;i++){const a=Math.floor(rnd()*255),r=grain[0]+Math.floor(rnd()*grain[1]),xx=rnd()*512,yy=rnd()*512;x.fillStyle='rgba('+r+','+r+','+r+','+(0.04+rnd()*.15)+')';x.beginPath();x.arc(xx,yy,1+rnd()*2.4,0,Math.PI*2);x.fill()}
+ const tex=new THREE.CanvasTexture(canvas);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(18,90);tex.colorSpace=THREE.SRGBColorSpace;return tex;
+}
+const earthMat=new THREE.MeshStandardMaterial({color:0xffffff,map:makeGroundTexture('#9b8966',[80,65],3800),roughness:1});
+const ballastMat=new THREE.MeshStandardMaterial({color:0xffffff,map:makeGroundTexture('#77736a',[70,75],6200),roughness:1});
+const sleeperMat=material(0x777b78,.98),railMat=material(0x9ca6aa,.25,.88);
 cube(scene,900,.55,900,0,-.72,-260,earthMat);
 cube(scene,6.4,.24,720,0,-.43,-260,ballastMat);
 const ties=[];
@@ -540,7 +549,7 @@ for(const x of [-1.02,1.02]){
 for(const x of [-2.45,2.45])cube(scene,1.1,.16,720,x,-.39,-260,ballastMat);
 // Egyptian rural fields and village silhouettes
 const scenery=[];
-const fieldMats=[material(0x7c9a48),material(0xb1a05d),material(0x698b42),material(0x9a9250)];
+const fieldTexture=makeGroundTexture('#75894b',[55,55],4200);fieldTexture.repeat.set(7,65);const fieldMats=[new THREE.MeshStandardMaterial({color:0xffffff,map:fieldTexture,roughness:1}),material(0xb1a05d),new THREE.MeshStandardMaterial({color:0xffffff,map:fieldTexture,roughness:1}),material(0x9a9250)];
 for(let side of [-1,1]){
  cube(scene,34,.12,700,side*22,-.35,-260,fieldMats[side===-1?0:2]);
  for(let row=0;row<9;row++){
@@ -557,7 +566,7 @@ function makePalm(x,z){
 }
 function makeVillageHouse(x,z,variant=0){
  const g=new THREE.Group();g.position.set(x,0,z);
- const wall=material(variant%2?0xd8c5a1:0xcdb58e),roofM=material(0x9c8061);
+ const wall=material(variant%2?0xc9b99b:0xb9a17d,.96),roofM=material(0x75634f,.98);
  const w=5+variant%3,h=3.5+(variant%3)*.65;
  cube(g,w,h,6,0,h/2,0,wall);
  cube(g,w+.35,.25,6.3,0,h+.12,0,roofM);
@@ -857,12 +866,12 @@ const trainPhysics={
 const audioBase='https://commons.wikimedia.org/wiki/Special:Redirect/file/';
 const engineAudio=new Audio(audioBase+'WWS_Kleinlokomotive8211motor.ogg');
 const rollingAudio=new Audio('https://commons.wikimedia.org/wiki/Special:Redirect/file/Стук%20колёс%20поезда.ogg');
-const hornAudio=new Audio(audioBase+'Leslie_S-5T.ogg');
+// The former Leslie S-5T recording was not an Egyptian locomotive horn; use a temporary synthesized two-tone horn until an authentic licensed Henschel recording is added.\nlet hornContext=null,hornNodes=[];
 // Mechanical railway-crossing bell recording (Germany, Wikimedia Commons, CC BY-SA 3.0).
 const crossingBellAudio=new Audio('https://commons.wikimedia.org/wiki/Special:Redirect/file/Bue_Laeutewerk_zweifach.ogg');
 crossingBellAudio.loop=true; crossingBellAudio.preload='auto';
 engineAudio.loop=true; rollingAudio.loop=true;
-engineAudio.preload='auto'; rollingAudio.preload='auto'; hornAudio.preload='auto';
+engineAudio.preload='auto'; rollingAudio.preload='auto';
 let audioReady=false;
 function initTrainAudio(){
  if(audioReady)return;
@@ -879,8 +888,15 @@ function setTrainAudio(){
 function playCrossingBell(){if(!audioReady)return;crossingBellAudio.volume=(document.querySelector('#volume')?.value??85)/100*.7;if(crossingBellAudio.paused)crossingBellAudio.play().catch(()=>{});}
 function stopCrossingBell(){crossingBellAudio.pause();crossingBellAudio.currentTime=0;}
 function playHorn(){
- hornAudio.currentTime=0;hornAudio.volume=(document.querySelector('#volume')?.value??85)/100;
- hornAudio.play().catch(()=>{status.textContent='تعذر تشغيل الزمور؛ اضغط تشغيل الرحلة أولًا.'});
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw new Error('Web Audio unavailable');
+  hornContext??=new AC();if(hornContext.state==='suspended')hornContext.resume();
+  hornNodes.forEach(n=>{try{n.stop()}catch(e){}});hornNodes=[];
+  const master=hornContext.createGain(),v=(document.querySelector('#volume')?.value??85)/100;
+  master.gain.setValueAtTime(.0001,hornContext.currentTime);master.gain.exponentialRampToValueAtTime(Math.max(.02,.22*v),hornContext.currentTime+.08);master.gain.setTargetAtTime(.0001,hornContext.currentTime+1.05,.12);master.connect(hornContext.destination);
+  // Temporary dual-note railway-horn approximation; not an authentic field recording.
+  [370,466,740,932].forEach((hz,i)=>{const o=hornContext.createOscillator(),g=hornContext.createGain();o.type='sawtooth';o.frequency.value=hz;g.gain.value=i<2?.19:.035;o.connect(g);g.connect(master);o.start();o.stop(hornContext.currentTime+1.35);hornNodes.push(o)});
+ }catch(e){status.textContent='الصوت البديل غير مدعوم في هذا المتصفح.'}
 }
 function updateTrainAudio(){
  if(!audioReady)return;
@@ -901,7 +917,13 @@ const railEvents=[
  {id:'limit',at:900,title:'تخفيض السرعة',detail:'السرعة القصوى 40 كم/س في هذا القطاع',kind:'limit',start:820,end:1080},
  {id:'crossing',at:1320,title:'مزلقان سكة حديد',detail:'استخدم الزمور قبل عبور المزلقان وخفّف السرعة',kind:'crossing',start:1210,end:1385}
 ];
-function showRailEvent(title,detail,result=''){eventAlert.style.display='block';eventTitle.textContent=title;eventDetail.textContent=detail;eventScore.textContent='نقاط الانضباط: '+discipline+(result?' • '+result:'');if(title.includes('مزلقان'))playCrossingBell();}
+let railEventHideTimer=null;
+function showRailEvent(title,detail,result=''){
+ eventAlert.style.display='block';eventTitle.textContent=title;eventDetail.textContent=detail;eventScore.textContent='نقاط الانضباط: '+discipline+(result?' • '+result:'');
+ if(railEventHideTimer)clearTimeout(railEventHideTimer);
+ railEventHideTimer=setTimeout(()=>{eventAlert.style.display='none';railEventHideTimer=null},5200);
+ if(title.includes('مزلقان'))playCrossingBell();
+}
 function scoreEvent(ok,good,bad){discipline=Math.max(0,discipline+(ok?0:-15));showRailEvent(ok?good:bad,ok?'تصرف سليم — استمر في القيادة':'مخالفة تشغيلية — انتبه للتعليمات',ok?'ممتاز':'خصم 15 نقطة');}
 function updateRailEvents(){
  if(!activeRailEvent&&eventCursor<railEvents.length){
