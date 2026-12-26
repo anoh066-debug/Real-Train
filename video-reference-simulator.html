@@ -18,7 +18,7 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const stage=document.querySelector('#stage'),scene=new THREE.Scene();scene.background=new THREE.Color(0x9bb5c1);scene.fog=new THREE.Fog(0x9bb5c1,85,330);
 const camera=new THREE.PerspectiveCamera(62,stage.clientWidth/stage.clientHeight,.1,700);
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(stage.clientWidth,stage.clientHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;stage.prepend(renderer.domElement);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));renderer.setSize(stage.clientWidth,stage.clientHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;stage.prepend(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xe7f4ff,0x756044,2.0));const sun=new THREE.DirectionalLight(0xffedc5,2.8);sun.position.set(-35,70,30);sun.castShadow=true;scene.add(sun);
 const mat=(c,m=0,r=.65)=>new THREE.MeshStandardMaterial({color:c,metalness:m,roughness:r});
 const blue=mat(0x173f58,.35),cream=mat(0xd8d1bd,.12),red=mat(0xb52e2c,.15),dark=mat(0x1b2429,.25),steel=mat(0x7c8585,.72),glass=mat(0x182f3b,.3,.2),sand=mat(0xb6a17c),green=mat(0x59634b);
@@ -76,10 +76,14 @@ function cabGauge(x,y,z,label,value,needleAngle){
  const hub=new THREE.Mesh(new THREE.SphereGeometry(.035,10,8),steel);
  hub.position.set(x,y,z+.055);cabInterior.add(hub);
 }
-cabGauge(-.86,2.38,3.72,'SPEED',0,-.65);
+const speedNeedle=cabGauge(-.86,2.38,3.72,'SPEED',0,-.65);
 cabGauge(-.28,2.38,3.72,'AIR',0,.35);
 cabGauge(.30,2.38,3.72,'OIL',0,-.15);
 cabGauge(.88,2.38,3.72,'TEMP',0,.55);
+// Trackside signals and ballast make the forward view read more like a railway corridor
+const signalObjects=[];
+for(let z=-230;z<330;z+=115){for(const side of [-1,1]){const x=side*5.2;box(scenery,.16,4.2,.16,x,2.1,z,steel);box(scenery,.9,.16,.22,x,4.15,z,red);const lamp=new THREE.Mesh(new THREE.SphereGeometry(.19,12,10),mat(0x9b342d,.1,.2));lamp.position.set(x,3.72,z+.12);scenery.add(lamp);signalObjects.push(lamp)}}
+const ballast=new THREE.Mesh(new THREE.BoxGeometry(2.45,.22,720),mat(0x766c5b));ballast.position.set(0,-.08,45);scene.add(ballast);
 // Windscreen wipers and side mirrors add recognizable cab details
 for(const x of [-.72,.72]){
  const arm=new THREE.Mesh(new THREE.BoxGeometry(.035,.48,.035),dark);
@@ -105,7 +109,7 @@ for(let z=-280;z<380;z+=22){for(const side of [-1,1]){const x=side*(9+Math.rando
 for(let z=-250;z<360;z+=38){for(const x of [-5.3,5.3]){box(scenery,.13,5.5,.13,x,2.75,z,steel);box(scenery,1.5,.12,.12,x,5.2,z,red)}}
 let speed=0,distance=0,throttle=0,brake=0,direction=1,lights=false,running=true,view='cab',last=performance.now(),travel=0;
 const $=id=>document.getElementById(id),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-function labels(){ $('speedHud').textContent=Math.round(speed);$('speedRead').textContent=Math.round(speed);$('cabSpeed').textContent=Math.round(speed);$('cabPower').textContent=throttle+'%';$('cabGear').textContent=direction===1?'F':direction===-1?'R':'N';$('powerRead').textContent=throttle+'%';$('brakeRead').textContent=brake+'%';$('distanceHud').textContent=distance.toFixed(2)+' كم';$('distanceRead').textContent=distance.toFixed(2);$('throttleOut').textContent=throttle+'%';$('brakeOut').textContent=brake+'%';$('motionState').textContent=speed<.5?'متوقف':running?'يتحرك':'متوقف مؤقتًا';$('dirTag').textContent='الاتجاه: '+(direction===1?'أمام':'خلف');$('lightTag').textContent='الأنوار: '+(lights?'مضاءة':'مغلقة')}
+function labels(){ speedNeedle.rotation.z=-.65-clamp(speed/140,0,1)*1.65; $('speedHud').textContent=Math.round(speed);$('speedRead').textContent=Math.round(speed);$('cabSpeed').textContent=Math.round(speed);$('cabPower').textContent=throttle+'%';$('cabGear').textContent=direction===1?'F':direction===-1?'R':'N';$('powerRead').textContent=throttle+'%';$('brakeRead').textContent=brake+'%';$('distanceHud').textContent=distance.toFixed(2)+' كم';$('distanceRead').textContent=distance.toFixed(2);$('throttleOut').textContent=throttle+'%';$('brakeOut').textContent=brake+'%';$('motionState').textContent=speed<.5?'متوقف':running?'يتحرك':'متوقف مؤقتًا';$('dirTag').textContent='الاتجاه: '+(direction===1?'أمام':'خلف');$('lightTag').textContent='الأنوار: '+(lights?'مضاءة':'مغلقة')}
 $('throttle').addEventListener('input',e=>{throttle=+e.target.value;if(throttle&&brake){brake=0;$('brake').value=0}labels()});$('brake').addEventListener('input',e=>{brake=+e.target.value;if(brake){throttle=0;$('throttle').value=0}labels()});
 $('forward').onclick=()=>{if(speed<1)direction=1;labels()};$('reverse').onclick=()=>{if(speed<1)direction=-1;labels()};$('neutral').onclick=()=>{throttle=0;$('throttle').value=0;labels()};
 $('lights').onclick=()=>{lights=!lights;$('lights').classList.toggle('active',lights);labels()};
@@ -114,6 +118,7 @@ $('emergency').onclick=()=>{brake=100;throttle=0;$('brake').value=100;$('throttl
 $('pause').onclick=()=>{running=!running;$('pause').textContent=running?'⏸ إيقاف مؤقت':'▶ استكمال';$('message').textContent=running?'استؤنفت الحركة.':'تم إيقاف الحركة مؤقتًا.'};
 $('reset').onclick=()=>{speed=0;distance=0;travel=0;train.position.z=0;throttle=0;brake=0;$('throttle').value=0;$('brake').value=0;running=true;$('message').textContent='بدأت رحلة جديدة من نقطة البداية.';labels()};
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{view=b.dataset.view;$('cabOverlay').classList.toggle('show',view==='cab');document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x===b));$('message').textContent='تم تغيير الكاميرا إلى: '+b.textContent;});
+let cameraX=0,cameraY=3.15,cameraZ=2.9;
 function cameraPose(){const z=train.position.z;if(view==='cab'){camera.position.set(0,3.15,z+2.9);camera.lookAt(0,2.5,z+28)}else if(view==='chase'){camera.position.set(8,6.5,z-13);camera.lookAt(0,1.8,z+5)}else if(view==='side'){camera.position.set(15,4.5,z+1);camera.lookAt(0,1.8,z)}else{camera.position.set(0,4.1,z+14);camera.lookAt(0,1.9,z-12)}}
 function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.05);last=now;if(running){const a=throttle/100*.75-brake/100*1.9-(speed>.2?.025:0);speed=clamp(speed+a*dt*3.6,0,140);if(speed<.05)speed=0;const step=speed/3.6*dt*direction;train.position.z+=step;distance+=Math.abs(step)/1000;travel+=step;if(train.position.z>180||train.position.z< -180){const shift=train.position.z>0?360:-360;train.position.z-=shift;scenery.position.z-=shift;track.position.z-=shift}}cameraPose();renderer.render(scene,camera);labels()}
 requestAnimationFrame(animate);addEventListener('resize',()=>{camera.aspect=stage.clientWidth/stage.clientHeight;camera.updateProjectionMatrix();renderer.setSize(stage.clientWidth,stage.clientHeight)});
