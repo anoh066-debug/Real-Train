@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101820"><title>محاكي القطار المصري الواقعي | سفينة نوح</title>
+<style>
+:root{color-scheme:dark;--gold:#e7bd70;--panel:#101b25dd;--line:#71838b}*{box-sizing:border-box}body{margin:0;background:#101820;color:#f4f1e8;font-family:Tahoma,Arial,sans-serif;overflow-x:hidden}header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:#101923;border-bottom:1px solid #78613c}h1{font-size:clamp(15px,3vw,22px);margin:0;color:var(--gold)}header a{color:#f4d99f;text-decoration:none;font-size:12px}#stage{height:62vh;min-height:340px;max-height:690px;position:relative;background:linear-gradient(#91aebd,#d8c5a0)}#stage canvas{display:block;width:100%;height:100%}.hud{position:absolute;top:10px;right:10px;display:grid;gap:7px;pointer-events:none}.card{background:var(--panel);border:1px solid #8c7957;border-radius:10px;padding:9px 12px;backdrop-filter:blur(8px);min-width:120px}.small{font-size:11px;color:#c3cbd0}.speed{font-size:30px;font-weight:bold;color:#ffe09a;font-variant-numeric:tabular-nums}.status{position:absolute;top:10px;left:10px;display:flex;gap:6px;flex-wrap:wrap;max-width:52%;justify-content:flex-end}.tag{background:#101b25dd;border:1px solid #60747e;border-radius:8px;padding:7px 9px;font-size:11px}.views{display:flex;gap:6px;flex-wrap:wrap;padding:10px;background:#17232d}.views button,.actions button{background:#263b49;color:#fff;border:1px solid #73838b;border-radius:9px;padding:9px 12px;font-weight:bold}.views button.active{background:#b88b43;color:#111}.dashboard{padding:12px;background:linear-gradient(145deg,#293943,#111b22);border-top:1px solid #71838b}.meters{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.meter{background:#080e12;border:1px solid #64727a;border-radius:10px;padding:9px;text-align:center}.meter b{display:block;font-size:23px;color:#f3d394;margin:5px}.meter span{font-size:11px;color:#c5cdd1}.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px;background:#17232d}.control{background:#101b25;border:1px solid #536873;border-radius:10px;padding:11px}.control label{display:flex;justify-content:space-between;font-size:13px;margin-bottom:9px}.control input{width:100%;accent-color:#e2b45f;touch-action:pan-y}.actions{display:flex;gap:7px;flex-wrap:wrap;padding:0 10px 12px;background:#17232d}.actions button{flex:1;min-width:100px}.actions .danger{background:#742e2a;border-color:#d56a5f}.note{padding:10px 14px;color:#aebdc5;font-size:11px;line-height:1.8;background:#101820}#message{color:#f3d394;font-size:12px;padding:0 12px 10px;background:#17232d}.cab-overlay{position:absolute;inset:auto 0 0;display:none;pointer-events:none;padding:10px;background:linear-gradient(0deg,#111820f2,#111820b8 72%,transparent);grid-template-columns:1fr 1.4fr 1fr;gap:8px;align-items:end}.cab-overlay.show{display:grid}.cab-side,.cab-center{background:linear-gradient(145deg,#34434b,#111a20);border:2px solid #78858a;border-radius:12px 12px 4px 4px;padding:8px;box-shadow:0 0 18px #0009}.cab-label{font-size:10px;color:#e7c98e;text-align:center;margin-bottom:5px}.cab-dial{height:43px;border:2px solid #aab2b1;border-radius:50%;background:radial-gradient(circle,#18242b 0 48%,#b18b50 50% 54%,#111820 56%);display:flex;align-items:center;justify-content:center;color:#ffe1a1;font-size:12px;font-weight:bold}.cab-buttons{display:flex;gap:4px;justify-content:center;margin-top:6px}.cab-buttons i{width:12px;height:12px;border-radius:50%;background:#b93d32;border:1px solid #e9a69b}.cab-buttons i:nth-child(2){background:#d7b45e}.cab-buttons i:nth-child(3){background:#557f68}.cab-center{display:grid;grid-template-columns:1fr 1fr;gap:6px}.cab-screen{background:#071216;border:1px solid #7c9a9b;border-radius:5px;padding:7px;color:#9dd7c7;text-align:center;font-size:10px}.cab-screen b{display:block;font-size:17px;color:#f2d28c}.cab-lever{height:38px;display:flex;align-items:center;justify-content:center;gap:8px;color:#f0dfbd;font-size:10px}.cab-lever:before{content:"";width:7px;height:27px;border-radius:5px;background:linear-gradient(90deg,#687780,#d8dfe0,#53616a);box-shadow:0 0 0 3px #1b252b}.cab-overlay small{font-size:9px;color:#c1cbd0}@media(max-width:600px){.cab-overlay{padding:6px;gap:4px}.cab-side,.cab-center{padding:5px}.cab-dial{height:32px;font-size:10px}.cab-screen{padding:4px}.cab-screen b{font-size:14px}}@media(max-width:600px){#stage{height:54vh;min-height:300px}.meters{grid-template-columns:repeat(2,1fr)}.controls{grid-template-columns:1fr}.speed{font-size:25px}.card{min-width:105px;padding:7px}.status{max-width:48%}.tag{font-size:10px;padding:6px}}
+</style>
+</head><body>
+<header><h1>🚆 القطار المصري الواقعي</h1><a href="index.html">العودة للرئيسية</a></header>
+<div id="stage"><div class="hud"><div class="card"><div class="small">سرعة القطار</div><div class="speed"><span id="speedHud">0</span> <small>كم/س</small></div><div class="small" id="motionState">متوقف</div></div><div class="card"><div class="small">المسافة المقطوعة</div><b id="distanceHud">0.00 كم</b></div></div><div class="status"><span class="tag" id="dirTag">الاتجاه: أمام</span><span class="tag" id="lightTag">الأنوار: مغلقة</span><span class="tag" id="signalTag">المسار التجريبي</span></div><div class="cab-overlay show" id="cabOverlay"><div class="cab-side"><div class="cab-label">لوحة العدادات اليسرى</div><div class="cab-dial" id="cabSpeed">0</div><div class="cab-buttons"><i></i><i></i><i></i></div><small>عداد السرعة · ضغط الهواء</small></div><div class="cab-center"><div class="cab-screen"><b id="cabGear">N</b>وضع الحركة</div><div class="cab-screen"><b id="cabPower">0%</b>قوة الجر</div><div class="cab-lever">ذراع الجر</div><div class="cab-lever">ذراع الفرامل</div></div><div class="cab-side"><div class="cab-label">لوحة العدادات اليمنى</div><div class="cab-dial">AIR</div><div class="cab-buttons"><i></i><i></i><i></i></div><small>عدادات تجريبية · أنظمة القطار</small></div></div></div>
+<nav class="views"><button class="active" data-view="cab">👨‍✈️ كابينة السائق</button><button data-view="chase">🚆 خلف القطار</button><button data-view="side">📷 جانبي</button><button data-view="front">🎥 أمام القطار</button></nav>
+<section class="dashboard"><div class="meters"><div class="meter"><span>السرعة</span><b id="speedRead">0</b><span>كم/س</span></div><div class="meter"><span>قوة الجر</span><b id="powerRead">0%</b><span>المحرك</span></div><div class="meter"><span>الفرامل</span><b id="brakeRead">0%</b><span>فرامل الخدمة</span></div><div class="meter"><span>المسافة</span><b id="distanceRead">0.00</b><span>كم</span></div></div></section>
+<section class="controls"><div class="control"><label for="throttle"><b>ذراع الجر</b><output id="throttleOut">0%</output></label><input id="throttle" type="range" min="0" max="100" step="5" value="0"></div><div class="control"><label for="brake"><b>فرامل الخدمة</b><output id="brakeOut">0%</output></label><input id="brake" type="range" min="0" max="100" step="5" value="0"></div></section>
+<div class="actions"><button id="forward">الاتجاه أمام</button><button id="neutral">تعادل</button><button id="reverse">الاتجاه خلف</button><button id="horn">📢 الصفارة</button><button id="lights">💡 الأنوار</button><button id="pause">⏸ إيقاف مؤقت</button><button class="danger" id="emergency">🛑 طوارئ</button><button id="reset">إعادة الرحلة</button></div><div id="message">ارفع ذراع الجر تدريجيًا لبدء الحركة. اختر الكاميرا التي تريدها.</div>
+<p class="note">نسخة تطوير تجريبية مستوحاة من الفيديو المرجعي. نموذج الجرار والبيئة ثلاثي الأبعاد قيد التحسين، واستجابة السرعة مبسطة لأغراض اللعبة فقط وليست محاكاة هندسية معتمدة أو نظامًا لتشغيل قطار حقيقي.</p>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const stage=document.querySelector('#stage'),scene=new THREE.Scene();scene.background=new THREE.Color(0x9bb5c1);scene.fog=new THREE.Fog(0x9bb5c1,85,330);
+const camera=new THREE.PerspectiveCamera(62,stage.clientWidth/stage.clientHeight,.1,700);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));renderer.setSize(stage.clientWidth,stage.clientHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;stage.prepend(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xe7f4ff,0x756044,2.0));const sun=new THREE.DirectionalLight(0xffedc5,2.8);sun.position.set(-35,70,30);sun.castShadow=true;scene.add(sun);
+const mat=(c,m=0,r=.65)=>new THREE.MeshStandardMaterial({color:c,metalness:m,roughness:r});
+const blue=mat(0x173f58,.35),cream=mat(0xd8d1bd,.12),red=mat(0xb52e2c,.15),dark=mat(0x1b2429,.25),steel=mat(0x7c8585,.72),glass=mat(0x182f3b,.3,.2),sand=mat(0xb6a17c),green=mat(0x59634b);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(800,800),sand);ground.rotation.x=-Math.PI/2;ground.position.y=-.3;ground.receiveShadow=true;scene.add(ground);
+const train=new THREE.Group();scene.add(train);
+function box(p,w,h,d,x,y,z,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;p.add(o);return o}
+function wheel(p,x,y,z){const o=new THREE.Mesh(new THREE.CylinderGeometry(.53,.53,.25,24),dark);o.rotation.z=Math.PI/2;o.position.set(x,y,z);o.castShadow=true;p.add(o);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.19,.19,.27,20),steel);hub.rotation.z=Math.PI/2;hub.position.copy(o.position);p.add(hub)}
+// Egyptian-style diesel locomotive body, cab glazing, roof equipment and bogies
+box(train,3.1,1.85,9.1,0,2.12,0,blue);box(train,3.12,.18,9.12,0,1.15,0,cream);box(train,3.14,.2,9.14,0,3.08,0,cream);
+box(train,3.05,1.55,2.35,0,2.38,3.1,blue);box(train,3.05,1.55,2.35,0,2.38,-3.1,blue);
+for(const z of [-4.18,4.18]){for(const x of [-.88,.88])box(train,.75,.72,.06,x,2.78,z,glass);box(train,3,.13,.1,0,1.42,z,red);for(const x of [-1.05,1.05]){const lamp=new THREE.Mesh(new THREE.CylinderGeometry(.14,.14,.12,20),mat(0xffe2a0,.1,.2));lamp.rotation.x=Math.PI/2;lamp.position.set(x,1.82,z*1.015);train.add(lamp)}}
+box(train,2.45,.34,2.2,0,3.38,-1.35,dark);box(train,2.4,.28,1.45,0,3.4,1.1,dark);
+// Driver cab interior: seat, broad windshield, instrument desk and physical control levers
+const cabInterior=new THREE.Group();train.add(cabInterior);
+box(cabInterior,1.18,.16,.95,0,1.28,1.25,dark); // seat cushion
+box(cabInterior,1.18,1.05,.18,0,1.78,.82,mat(0x293b43,.08,.82)); // seat back
+box(cabInterior,.18,.68,.18,0,.82,1.25,steel); // seat pedestal
+box(cabInterior,2.55,.18,.78,0,1.78,3.25,dark); // driver console
+box(cabInterior,2.48,.12,.12,0,1.9,3.12,steel); // console lip
+// Front windscreen panes and structural pillars, set inside the cab opening
+box(cabInterior,1.25,1.05,.055,-.68,2.73,4.03,glass);
+box(cabInterior,1.25,1.05,.055,.68,2.73,4.03,glass);
+box(cabInterior,.10,1.25,.10,0,2.72,4.04,steel);
+box(cabInterior,2.85,.10,.12,0,3.34,4.02,steel);
+box(cabInterior,2.85,.10,.12,0,2.08,4.02,steel);
+// Twin control pedestals and tall metal levers with rounded grips
+for(const x of [-.78,.78]){
+ box(cabInterior,.42,.36,.48,x,1.98,2.78,mat(0x34454d,.4,.45));
+ const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.045,.065,.58,12),steel);
+ shaft.position.set(x,2.43,2.78);shaft.rotation.z=x<0?-.13:.13;cabInterior.add(shaft);
+ const grip=new THREE.Mesh(new THREE.SphereGeometry(.12,12,10),mat(x<0?0xb53c32:0xd5a84f,.15,.3));
+ grip.position.set(x+(x<0?-.07:.07),2.73,2.78);cabInterior.add(grip);
+}
+for(let i=0;i<5;i++){
+ const screen=box(cabInterior,.32,.22,.035,-.8+i*.4,2.02,3.64,mat(i===0?0x246c75:0x17252c,.1,.25));
+ screen.rotation.x=-.15;
+}
+
+// Large analogue gauges mounted toward the driver's viewpoint
+function cabGauge(x,y,z,label,value,needleAngle){
+ const faceMat=mat(0x091318,.18,.3);
+ const rim=new THREE.Mesh(new THREE.TorusGeometry(.235,.035,10,28),steel);
+ rim.position.set(x,y,z);cabInterior.add(rim);
+ const face=new THREE.Mesh(new THREE.CircleGeometry(.205,28),faceMat);
+ face.position.set(x,y,z+.012);cabInterior.add(face);
+ for(let i=0;i<9;i++){
+  const a=(-2.35+i*.29),rr=.155;
+  const tick=new THREE.Mesh(new THREE.BoxGeometry(.018,.055,.012),mat(0xe0d1ac));
+  tick.position.set(x+Math.sin(a)*rr,y+Math.cos(a)*rr,z+.025);
+  tick.rotation.z=-a;cabInterior.add(tick);
+ }
+ const needle=new THREE.Mesh(new THREE.BoxGeometry(.018,.145,.018),mat(0xe0b75f,.25,.35));
+ needle.position.set(x+Math.sin(needleAngle)*.07,y+Math.cos(needleAngle)*.07,z+.04);
+ needle.rotation.z=-needleAngle;cabInterior.add(needle);
+ const hub=new THREE.Mesh(new THREE.SphereGeometry(.035,10,8),steel);
+ hub.position.set(x,y,z+.055);cabInterior.add(hub);
+}
+const speedNeedle=cabGauge(-.86,2.38,3.72,'SPEED',0,-.65);
+cabGauge(-.28,2.38,3.72,'AIR',0,.35);
+cabGauge(.30,2.38,3.72,'OIL',0,-.15);
+cabGauge(.88,2.38,3.72,'TEMP',0,.55);
+// Trackside signals and ballast make the forward view read more like a railway corridor
+const signalObjects=[];
+for(let z=-230;z<330;z+=115){for(const side of [-1,1]){const x=side*5.2;box(scenery,.16,4.2,.16,x,2.1,z,steel);box(scenery,.9,.16,.22,x,4.15,z,red);const lamp=new THREE.Mesh(new THREE.SphereGeometry(.19,12,10),mat(0x9b342d,.1,.2));lamp.position.set(x,3.72,z+.12);scenery.add(lamp);signalObjects.push(lamp)}}
+const ballast=new THREE.Mesh(new THREE.BoxGeometry(2.45,.22,720),mat(0x766c5b));ballast.position.set(0,-.08,45);scene.add(ballast);
+// Windscreen wipers and side mirrors add recognizable cab details
+for(const x of [-.72,.72]){
+ const arm=new THREE.Mesh(new THREE.BoxGeometry(.035,.48,.035),dark);
+ arm.position.set(x,2.22,4.105);arm.rotation.z=x<0?-.42:.42;cabInterior.add(arm);
+ const blade=new THREE.Mesh(new THREE.BoxGeometry(.42,.035,.045),steel);
+ blade.position.set(x+(x<0?.16:-.16),2.02,4.105);blade.rotation.z=x<0?-.18:.18;cabInterior.add(blade);
+ const mirrorArm=new THREE.Mesh(new THREE.BoxGeometry(.06,.06,.72),steel);
+ mirrorArm.position.set(x*1.75,2.68,3.8);cabInterior.add(mirrorArm);
+ const mirror=new THREE.Mesh(new THREE.BoxGeometry(.34,.48,.08),dark);
+ mirror.position.set(x*1.75,2.9,3.48);cabInterior.add(mirror);
+ const mirrorGlass=new THREE.Mesh(new THREE.BoxGeometry(.27,.38,.025),glass);
+ mirrorGlass.position.set(x*1.75,2.9,3.43);cabInterior.add(mirrorGlass);
+}
+
+for(let i=0;i<7;i++)for(const x of [-1.57,1.57])box(train,.05,.68,.38,x,2.4,-2.25+i*.58,steel);
+for(const zc of [-2.8,2.8]){box(train,2.55,.48,2.45,0,.78,zc,dark);for(const z of [zc-.82,zc,zc+.82])for(const x of [-1.34,1.34])wheel(train,x,.67,z)}
+box(train,1.9,.5,3.1,0,.38,0,steel);for(const x of [-1.52,1.52])for(let z=-3.9;z<3.8;z+=.22)box(train,.045,.045,.045,x,1.85,z,cream);
+const track=new THREE.Group();scene.add(track);
+for(let z=-300;z<400;z+=.7)box(track,3.7,.13,.27,0,.02,z,mat(0x574b3c));
+for(const x of [-.78,.78])box(track,.15,.16,720,x,.15,45,steel);
+const scenery=new THREE.Group();scene.add(scenery);
+for(let z=-280;z<380;z+=22){for(const side of [-1,1]){const x=side*(9+Math.random()*15),h=1+Math.random()*2.5;const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.09,.16,h,7),mat(0x66513a));trunk.position.set(x,h/2,z+Math.random()*8);scenery.add(trunk);const crown=new THREE.Mesh(new THREE.SphereGeometry(.65+Math.random()*.45,7,6),green);crown.position.set(x,h+.45,z+Math.random()*8);crown.scale.y=1.3;scenery.add(crown)}}
+for(let z=-250;z<360;z+=38){for(const x of [-5.3,5.3]){box(scenery,.13,5.5,.13,x,2.75,z,steel);box(scenery,1.5,.12,.12,x,5.2,z,red)}}
+let speed=0,distance=0,throttle=0,brake=0,direction=1,lights=false,running=true,view='cab',last=performance.now(),travel=0;
+const $=id=>document.getElementById(id),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function labels(){ speedNeedle.rotation.z=-.65-clamp(speed/140,0,1)*1.65; $('speedHud').textContent=Math.round(speed);$('speedRead').textContent=Math.round(speed);$('cabSpeed').textContent=Math.round(speed);$('cabPower').textContent=throttle+'%';$('cabGear').textContent=direction===1?'F':direction===-1?'R':'N';$('powerRead').textContent=throttle+'%';$('brakeRead').textContent=brake+'%';$('distanceHud').textContent=distance.toFixed(2)+' كم';$('distanceRead').textContent=distance.toFixed(2);$('throttleOut').textContent=throttle+'%';$('brakeOut').textContent=brake+'%';$('motionState').textContent=speed<.5?'متوقف':running?'يتحرك':'متوقف مؤقتًا';$('dirTag').textContent='الاتجاه: '+(direction===1?'أمام':'خلف');$('lightTag').textContent='الأنوار: '+(lights?'مضاءة':'مغلقة')}
+$('throttle').addEventListener('input',e=>{throttle=+e.target.value;if(throttle&&brake){brake=0;$('brake').value=0}labels()});$('brake').addEventListener('input',e=>{brake=+e.target.value;if(brake){throttle=0;$('throttle').value=0}labels()});
+$('forward').onclick=()=>{if(speed<1)direction=1;labels()};$('reverse').onclick=()=>{if(speed<1)direction=-1;labels()};$('neutral').onclick=()=>{throttle=0;$('throttle').value=0;labels()};
+$('lights').onclick=()=>{lights=!lights;$('lights').classList.toggle('active',lights);labels()};
+$('horn').onclick=()=>{try{const ac=new AudioContext(),osc=ac.createOscillator(),gain=ac.createGain();osc.type='sawtooth';osc.frequency.setValueAtTime(110,ac.currentTime);gain.gain.value=.09;osc.connect(gain);gain.connect(ac.destination);osc.start();osc.stop(ac.currentTime+.8);osc.onended=()=>ac.close()}catch(e){}};
+$('emergency').onclick=()=>{brake=100;throttle=0;$('brake').value=100;$('throttle').value=0;running=true;$('message').textContent='تم تفعيل فرامل الطوارئ التجريبية.';labels()};
+$('pause').onclick=()=>{running=!running;$('pause').textContent=running?'⏸ إيقاف مؤقت':'▶ استكمال';$('message').textContent=running?'استؤنفت الحركة.':'تم إيقاف الحركة مؤقتًا.'};
+$('reset').onclick=()=>{speed=0;distance=0;travel=0;train.position.z=0;throttle=0;brake=0;$('throttle').value=0;$('brake').value=0;running=true;$('message').textContent='بدأت رحلة جديدة من نقطة البداية.';labels()};
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{view=b.dataset.view;$('cabOverlay').classList.toggle('show',view==='cab');document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x===b));$('message').textContent='تم تغيير الكاميرا إلى: '+b.textContent;});
+let cameraX=0,cameraY=3.15,cameraZ=2.9;
+function cameraPose(){const z=train.position.z;if(view==='cab'){camera.position.set(0,3.15,z+2.9);camera.lookAt(0,2.5,z+28)}else if(view==='chase'){camera.position.set(8,6.5,z-13);camera.lookAt(0,1.8,z+5)}else if(view==='side'){camera.position.set(15,4.5,z+1);camera.lookAt(0,1.8,z)}else{camera.position.set(0,4.1,z+14);camera.lookAt(0,1.9,z-12)}}
+function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.05);last=now;if(running){const a=throttle/100*.75-brake/100*1.9-(speed>.2?.025:0);speed=clamp(speed+a*dt*3.6,0,140);if(speed<.05)speed=0;const step=speed/3.6*dt*direction;train.position.z+=step;distance+=Math.abs(step)/1000;travel+=step;if(train.position.z>180||train.position.z< -180){const shift=train.position.z>0?360:-360;train.position.z-=shift;scenery.position.z-=shift;track.position.z-=shift}}cameraPose();renderer.render(scene,camera);labels()}
+requestAnimationFrame(animate);addEventListener('resize',()=>{camera.aspect=stage.clientWidth/stage.clientHeight;camera.updateProjectionMatrix();renderer.setSize(stage.clientWidth,stage.clientHeight)});
+labels();
+</script></body></html>
