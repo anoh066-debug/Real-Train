@@ -31,6 +31,32 @@ box(train,3.1,1.85,9.1,0,2.12,0,blue);box(train,3.12,.18,9.12,0,1.15,0,cream);bo
 box(train,3.05,1.55,2.35,0,2.38,3.1,blue);box(train,3.05,1.55,2.35,0,2.38,-3.1,blue);
 for(const z of [-4.18,4.18]){for(const x of [-.88,.88])box(train,.75,.72,.06,x,2.78,z,glass);box(train,3,.13,.1,0,1.42,z,red);for(const x of [-1.05,1.05]){const lamp=new THREE.Mesh(new THREE.CylinderGeometry(.14,.14,.12,20),mat(0xffe2a0,.1,.2));lamp.rotation.x=Math.PI/2;lamp.position.set(x,1.82,z*1.015);train.add(lamp)}}
 box(train,2.45,.34,2.2,0,3.38,-1.35,dark);box(train,2.4,.28,1.45,0,3.4,1.1,dark);
+// Driver cab interior: seat, broad windshield, instrument desk and physical control levers
+const cabInterior=new THREE.Group();train.add(cabInterior);
+box(cabInterior,1.18,.16,.95,0,1.28,1.25,dark); // seat cushion
+box(cabInterior,1.18,1.05,.18,0,1.78,.82,mat(0x293b43,.08,.82)); // seat back
+box(cabInterior,.18,.68,.18,0,.82,1.25,steel); // seat pedestal
+box(cabInterior,2.55,.18,.78,0,1.78,3.25,dark); // driver console
+box(cabInterior,2.48,.12,.12,0,1.9,3.12,steel); // console lip
+// Front windscreen panes and structural pillars, set inside the cab opening
+box(cabInterior,1.25,1.05,.055,-.68,2.73,4.03,glass);
+box(cabInterior,1.25,1.05,.055,.68,2.73,4.03,glass);
+box(cabInterior,.10,1.25,.10,0,2.72,4.04,steel);
+box(cabInterior,2.85,.10,.12,0,3.34,4.02,steel);
+box(cabInterior,2.85,.10,.12,0,2.08,4.02,steel);
+// Twin control pedestals and tall metal levers with rounded grips
+for(const x of [-.78,.78]){
+ box(cabInterior,.42,.36,.48,x,1.98,2.78,mat(0x34454d,.4,.45));
+ const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.045,.065,.58,12),steel);
+ shaft.position.set(x,2.43,2.78);shaft.rotation.z=x<0?-.13:.13;cabInterior.add(shaft);
+ const grip=new THREE.Mesh(new THREE.SphereGeometry(.12,12,10),mat(x<0?0xb53c32:0xd5a84f,.15,.3));
+ grip.position.set(x+(x<0?-.07:.07),2.73,2.78);cabInterior.add(grip);
+}
+for(let i=0;i<5;i++){
+ const screen=box(cabInterior,.32,.22,.035,-.8+i*.4,2.02,3.64,mat(i===0?0x246c75:0x17252c,.1,.25));
+ screen.rotation.x=-.15;
+}
+
 for(let i=0;i<7;i++)for(const x of [-1.57,1.57])box(train,.05,.68,.38,x,2.4,-2.25+i*.58,steel);
 for(const zc of [-2.8,2.8]){box(train,2.55,.48,2.45,0,.78,zc,dark);for(const z of [zc-.82,zc,zc+.82])for(const x of [-1.34,1.34])wheel(train,x,.67,z)}
 box(train,1.9,.5,3.1,0,.38,0,steel);for(const x of [-1.52,1.52])for(let z=-3.9;z<3.8;z+=.22)box(train,.045,.045,.045,x,1.85,z,cream);
